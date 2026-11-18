@@ -53,6 +53,14 @@ class MakanPlace {
   final List<String> categories;
   final String? mapsUri;
 
+  /// Google's resource name for the place's first photo
+  /// (`places/…/photos/…`). Turned into an image URL by [fetchPhotoUrl] only
+  /// once a place is picked, since each lookup is billed.
+  final String? photoName;
+
+  /// Who took that photo — Google requires the credit be shown with it.
+  final String? photoAuthor;
+
   const MakanPlace({
     required this.name,
     required this.address,
@@ -62,6 +70,8 @@ class MakanPlace {
     this.hours = const {},
     this.categories = const [],
     this.mapsUri,
+    this.photoName,
+    this.photoAuthor,
   });
 
   /// `lat,lng` — the directions destination, exact where a name is not.
@@ -69,6 +79,9 @@ class MakanPlace {
 
   factory MakanPlace.fromJson(Map<String, dynamic> json) {
     final location = json['location'] as Map<String, dynamic>?;
+    final photo = (json['photos'] as List?)?.whereType<Map>().firstOrNull;
+    final author =
+        (photo?['authorAttributions'] as List?)?.whereType<Map>().firstOrNull;
     return MakanPlace(
       name: (json['displayName'] as Map?)?['text'] as String? ?? '',
       address: json['formattedAddress'] as String? ?? '',
@@ -83,7 +96,40 @@ class MakanPlace {
         ...?(json['types'] as List?)?.whereType<String>(),
       ]),
       mapsUri: json['googleMapsUri'] as String?,
+      photoName: photo?['name'] as String?,
+      photoAuthor: author?['displayName'] as String?,
     );
+  }
+}
+
+/// Turns a [MakanPlace.photoName] into an image URL that can be stored and
+/// shown without the API key. Null if Google has nothing or the call fails —
+/// a missing photo never blocks filling in the rest.
+Future<String?> fetchPhotoUrl(
+  String photoName, {
+  int maxWidthPx = 1200,
+  http.Client? client,
+}) async {
+  final owned = client == null;
+  final c = client ?? http.Client();
+  try {
+    final response = await c
+        .get(
+          Uri.parse(
+            'https://places.googleapis.com/v1/$photoName/media'
+            '?maxWidthPx=$maxWidthPx&skipHttpRedirect=true',
+          ),
+          headers: {...await _appHeaders(), 'X-Goog-Api-Key': _apiKey},
+        )
+        .timeout(const Duration(seconds: 12));
+    if (response.statusCode != 200) return null;
+    return (jsonDecode(response.body) as Map<String, dynamic>)['photoUri']
+        as String?;
+  } catch (e) {
+    debugPrint('Places photo lookup failed: $e');
+    return null;
+  } finally {
+    if (owned) c.close();
   }
 }
 
@@ -176,6 +222,7 @@ const _fields = [
   'places.primaryType',
   'places.types',
   'places.googleMapsUri',
+  'places.photos',
 ];
 
 /// What to ask Google for, given a full Maps URL: the place name written in

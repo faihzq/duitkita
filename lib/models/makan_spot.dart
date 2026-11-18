@@ -64,6 +64,11 @@ class MakanSpot {
   final double? lat;
   final double? lng;
   final String? notes;
+
+  /// A photo of the place from Google Maps, and who took it (Google requires
+  /// the credit be shown with the photo).
+  final String? photoUrl;
+  final String? photoCredit;
   final String addedBy;
   final String addedByName;
   final DateTime createdAt;
@@ -81,6 +86,8 @@ class MakanSpot {
     this.lat,
     this.lng,
     this.notes,
+    this.photoUrl,
+    this.photoCredit,
     required this.addedBy,
     this.addedByName = '',
     required this.createdAt,
@@ -123,6 +130,8 @@ class MakanSpot {
       lat: (data['lat'] as num?)?.toDouble(),
       lng: (data['lng'] as num?)?.toDouble(),
       notes: data['notes'],
+      photoUrl: data['photoUrl'],
+      photoCredit: data['photoCredit'],
       addedBy: data['addedBy'] ?? '',
       addedByName: data['addedByName'] ?? '',
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
@@ -146,6 +155,8 @@ class MakanSpot {
     'lat': lat,
     'lng': lng,
     'notes': notes,
+    'photoUrl': photoUrl,
+    'photoCredit': photoCredit,
     'addedBy': addedBy,
     'addedByName': addedByName,
     'createdAt': Timestamp.fromDate(createdAt),
@@ -163,6 +174,8 @@ class MakanSpot {
     double? lat,
     double? lng,
     String? notes,
+    String? photoUrl,
+    String? photoCredit,
   }) {
     return MakanSpot(
       id: id,
@@ -176,6 +189,8 @@ class MakanSpot {
       lat: lat ?? this.lat,
       lng: lng ?? this.lng,
       notes: notes ?? this.notes,
+      photoUrl: photoUrl ?? this.photoUrl,
+      photoCredit: photoCredit ?? this.photoCredit,
       addedBy: addedBy,
       addedByName: addedByName,
       createdAt: createdAt,

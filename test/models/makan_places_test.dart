@@ -126,6 +126,52 @@ void main() {
     expect(place.mapsUri, 'https://maps.google.com/?cid=1');
   });
 
+  test('MakanPlace.fromJson takes the first photo and its credit', () {
+    final place = MakanPlace.fromJson({
+      'displayName': {'text': 'Mamak Abu'},
+      'photos': [
+        {
+          'name': 'places/abc/photos/p1',
+          'authorAttributions': [
+            {'displayName': 'Siti A.'},
+          ],
+        },
+        {'name': 'places/abc/photos/p2'},
+      ],
+    });
+    expect(place.photoName, 'places/abc/photos/p1');
+    expect(place.photoAuthor, 'Siti A.');
+
+    final bare = MakanPlace.fromJson({
+      'displayName': {'text': 'Warung'},
+    });
+    expect(bare.photoName, isNull);
+    expect(bare.photoAuthor, isNull);
+  });
+
+  group('fetchPhotoUrl', () {
+    test('asks for the image URL, not the image', () async {
+      Uri? asked;
+      final client = MockClient((request) async {
+        asked = request.url;
+        return http.Response(
+          '{"name":"places/abc/photos/p1/media",'
+          '"photoUri":"https://lh3.googleusercontent.com/x"}',
+          200,
+        );
+      });
+      final url = await fetchPhotoUrl('places/abc/photos/p1', client: client);
+      expect(url, 'https://lh3.googleusercontent.com/x');
+      expect(asked?.path, '/v1/places/abc/photos/p1/media');
+      expect(asked?.queryParameters['skipHttpRedirect'], 'true');
+    });
+
+    test('a failed lookup gives null instead of throwing', () async {
+      final client = MockClient((_) async => http.Response('nope', 403));
+      expect(await fetchPhotoUrl('places/abc/photos/p1', client: client), isNull);
+    });
+  });
+
   group('searchFromMapUrl', () {
     test('searches the name, kept near the place coordinates', () {
       final search = searchFromMapUrl(

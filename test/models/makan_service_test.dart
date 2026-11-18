@@ -27,6 +27,19 @@ void main() {
     service = MakanService(firestore: db);
   });
 
+  test('the Google photo and its credit are saved and read back', () async {
+    final id = await service.addSpot(
+      MakanSpot.fromMap({
+        ...original.toMap(),
+        'photoUrl': 'https://lh3.googleusercontent.com/x',
+        'photoCredit': 'Siti A.',
+      }, ''),
+    );
+    final saved = await service.streamSpot(id).first;
+    expect(saved!.photoUrl, 'https://lh3.googleusercontent.com/x');
+    expect(saved.photoCredit, 'Siti A.');
+  });
+
   test('spots land in the shared top-level list', () async {
     await service.addSpot(original);
     final docs = (await db.collection('makan_spots').get()).docs;

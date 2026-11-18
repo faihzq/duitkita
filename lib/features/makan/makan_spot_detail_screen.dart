@@ -158,11 +158,16 @@ class MakanSpotDetailScreen extends ConsumerWidget {
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(DS.xl, 0, DS.xl, 24),
                 children: [
+                  MakanPhotoBanner(spot: spot),
                   // ── Summary ─────────────────────────────────────
                   _Card(
                     child: Row(
                       children: [
-                        MakanEmojiTile(spot: spot, size: 54),
+                        MakanEmojiTile(
+                          spot: spot,
+                          size: 54,
+                          showPhoto: false,
+                        ),
                         const SizedBox(width: 14),
                         Expanded(
                           child: Column(

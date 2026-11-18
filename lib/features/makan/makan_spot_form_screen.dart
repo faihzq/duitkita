@@ -55,6 +55,43 @@ class _MakanSpotFormScreenState extends ConsumerState<MakanSpotFormScreen> {
   String? _importedLink;
   String? _importedQuery;
 
+  /// The spot's Google Maps photo and its credit; fetched after a Google
+  /// fill, or on its own when editing a spot that has none.
+  String? _photoUrl;
+  String? _photoCredit;
+  bool _photoLoading = false;
+
+  /// Looks up [place]'s photo. Runs after the form is filled, so a slow or
+  /// failed lookup never holds up the rest.
+  Future<void> _loadPhoto(MakanPlace place) async {
+    final name = place.photoName;
+    if (name == null) return;
+    setState(() => _photoLoading = true);
+    final url = await fetchPhotoUrl(name);
+    if (!mounted) return;
+    setState(() {
+      _photoLoading = false;
+      if (url != null) {
+        _photoUrl = url;
+        _photoCredit = place.photoAuthor;
+      }
+    });
+  }
+
+  /// Editing: search Google again but take only the photo.
+  Future<void> _photoFromGoogle() async {
+    final place = await showMakanImportSheet(context);
+    if (place == null || !mounted) return;
+    if (place.photoName == null) {
+      showSnackBar(context, 'Google has no photo for that place');
+      return;
+    }
+    await _loadPhoto(place);
+    if (mounted && _photoUrl == null) {
+      showSnackBar(context, 'Could not get the photo', isError: true);
+    }
+  }
+
   Future<void> _fillFromGoogle() async {
     final place = await showMakanImportSheet(context);
     if (place == null || !mounted) return;
@@ -75,6 +112,7 @@ class _MakanSpotFormScreenState extends ConsumerState<MakanSpotFormScreen> {
         _pin = null;
       }
     });
+    _loadPhoto(place);
     showSnackBar(
       context,
       place.hours.isEmpty
@@ -119,6 +157,8 @@ class _MakanSpotFormScreenState extends ConsumerState<MakanSpotFormScreen> {
     _categories = {...?s?.categories};
     _menu = [...?s?.menu];
     _hours = {...?s?.hours};
+    _photoUrl = s?.photoUrl;
+    _photoCredit = s?.photoCredit;
     // Stored lat/lng is only a pin if it did not come from the link; otherwise
     // changing the link would leave the old coordinates behind.
     if (s != null && s.lat != null && s.lng != null) {
@@ -230,6 +270,8 @@ class _MakanSpotFormScreenState extends ConsumerState<MakanSpotFormScreen> {
               lat: coords?.lat,
               lng: coords?.lng,
               notes: notes.isEmpty ? null : notes,
+              photoUrl: _photoUrl,
+              photoCredit: _photoUrl == null ? null : _photoCredit,
               addedBy: prev.addedBy,
               addedByName: prev.addedByName,
               createdAt: prev.createdAt,
@@ -255,6 +297,8 @@ class _MakanSpotFormScreenState extends ConsumerState<MakanSpotFormScreen> {
               lat: coords?.lat,
               lng: coords?.lng,
               notes: notes.isEmpty ? null : notes,
+              photoUrl: _photoUrl,
+              photoCredit: _photoUrl == null ? null : _photoCredit,
               addedBy: user.uid,
               addedByName: profile?.name ?? user.displayName ?? '',
               createdAt: now,
@@ -321,7 +365,31 @@ class _MakanSpotFormScreenState extends ConsumerState<MakanSpotFormScreen> {
                 padding: const EdgeInsets.fromLTRB(DS.xl, 0, DS.xl, 24),
                 children: [
                   if (placesConfigured && !_editing) ...[
-                    _GoogleFillButton(onTap: _fillFromGoogle),
+                    _GoogleFillButton(
+                      onTap: _fillFromGoogle,
+                      title: 'Fill from Google Maps',
+                      subtitle: 'Name, area, location, hours and a photo',
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  if (_photoUrl != null || _photoLoading) ...[
+                    _PhotoPreview(
+                      url: _photoUrl,
+                      credit: _photoCredit,
+                      onRemove:
+                          () => setState(() {
+                            _photoUrl = null;
+                            _photoCredit = null;
+                          }),
+                    ),
+                    const SizedBox(height: 16),
+                  ] else if (placesConfigured && _editing) ...[
+                    _GoogleFillButton(
+                      onTap: _photoFromGoogle,
+                      title: 'Add a photo from Google Maps',
+                      subtitle: 'Search the place; only its photo is used',
+                      icon: Icons.add_photo_alternate_outlined,
+                    ),
                     const SizedBox(height: 16),
                   ],
                   TripField(
@@ -586,7 +654,15 @@ class _MakanSpotFormScreenState extends ConsumerState<MakanSpotFormScreen> {
 
 class _GoogleFillButton extends StatelessWidget {
   final VoidCallback onTap;
-  const _GoogleFillButton({required this.onTap});
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  const _GoogleFillButton({
+    required this.onTap,
+    required this.title,
+    required this.subtitle,
+    this.icon = Icons.travel_explore_rounded,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -600,14 +676,14 @@ class _GoogleFillButton extends StatelessWidget {
         ),
         child: Row(
           children: [
-            const Icon(Icons.travel_explore_rounded, color: DT.catMakan),
+            Icon(icon, color: DT.catMakan),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Fill from Google Maps',
+                    title,
                     style: GoogleFonts.manrope(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w800,
@@ -615,7 +691,7 @@ class _GoogleFillButton extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    'Name, area, location and hours in one go',
+                    subtitle,
                     style: GoogleFonts.manrope(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -629,6 +705,101 @@ class _GoogleFillButton extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The photo the spot will be saved with, or a placeholder while it loads.
+class _PhotoPreview extends StatelessWidget {
+  final String? url;
+  final String? credit;
+  final VoidCallback onRemove;
+  const _PhotoPreview({
+    required this.url,
+    required this.credit,
+    required this.onRemove,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final placeholder = ColoredBox(
+      color: DT.catMakanSoft,
+      child: Center(
+        child:
+            url == null
+                ? const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: DT.catMakan,
+                  ),
+                )
+                : const Icon(
+                  Icons.image_not_supported_outlined,
+                  color: DT.textTertiary,
+                ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: AspectRatio(
+            aspectRatio: 16 / 9,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (url == null)
+                  placeholder
+                else
+                  Image.network(
+                    url!,
+                    fit: BoxFit.cover,
+                    loadingBuilder:
+                        (_, child, p) => p == null ? child : placeholder,
+                    errorBuilder: (_, _, _) => placeholder,
+                  ),
+                if (url != null)
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Material(
+                      color: const Color(0x99000000),
+                      shape: const CircleBorder(),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: onRemove,
+                        child: const Padding(
+                          padding: EdgeInsets.all(6),
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          url == null
+              ? 'Getting the photo from Google Maps…'
+              : credit == null || credit!.isEmpty
+              ? 'Photo · Google Maps'
+              : 'Photo: $credit · Google Maps',
+          style: GoogleFonts.manrope(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w600,
+            color: DT.textTertiary,
+          ),
+        ),
+      ],
     );
   }
 }

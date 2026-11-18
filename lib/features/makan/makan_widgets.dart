@@ -55,19 +55,119 @@ class MakanStatusLine extends StatelessWidget {
 class MakanEmojiTile extends StatelessWidget {
   final MakanSpot spot;
   final double size;
-  const MakanEmojiTile({super.key, required this.spot, this.size = 46});
+
+  /// False keeps the emoji even when the spot has a photo — for places that
+  /// already show the photo large.
+  final bool showPhoto;
+  const MakanEmojiTile({
+    super.key,
+    required this.spot,
+    this.size = 46,
+    this.showPhoto = true,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final emoji = Center(
+      child: Text(makanEmoji(spot), style: TextStyle(fontSize: size * 0.5)),
+    );
+    final photo = showPhoto ? spot.photoUrl : null;
     return Container(
       width: size,
       height: size,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: DT.catMakanSoft,
         borderRadius: BorderRadius.circular(size * 0.3),
       ),
-      child: Center(
-        child: Text(makanEmoji(spot), style: TextStyle(fontSize: size * 0.5)),
+      // The emoji stands in while the photo loads, and for good if it fails.
+      child:
+          photo == null
+              ? emoji
+              : Image.network(
+                photo,
+                fit: BoxFit.cover,
+                // Decode at tile size, not the full 1200px photo.
+                cacheWidth:
+                    (size * MediaQuery.devicePixelRatioOf(context)).round(),
+                frameBuilder:
+                    (_, child, frame, sync) =>
+                        frame == null && !sync ? emoji : child,
+                errorBuilder: (_, _, _) => emoji,
+              ),
+    );
+  }
+}
+
+/// The spot's Google Maps photo across the top of its page, with the credit
+/// Google requires. Nothing when the spot has no photo or it fails to load.
+class MakanPhotoBanner extends StatelessWidget {
+  final MakanSpot spot;
+  const MakanPhotoBanner({super.key, required this.spot});
+
+  @override
+  Widget build(BuildContext context) {
+    final photo = spot.photoUrl;
+    if (photo == null) return const SizedBox.shrink();
+    final credit = spot.photoCredit;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: AspectRatio(
+          aspectRatio: 16 / 10,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.network(
+                photo,
+                fit: BoxFit.cover,
+                loadingBuilder:
+                    (_, child, progress) =>
+                        progress == null
+                            ? child
+                            : const ColoredBox(color: DT.catMakanSoft),
+                errorBuilder:
+                    (_, _, _) => const ColoredBox(
+                      color: DT.catMakanSoft,
+                      child: Center(
+                        child: Icon(
+                          Icons.image_not_supported_outlined,
+                          color: DT.textTertiary,
+                        ),
+                      ),
+                    ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(12, 18, 12, 8),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [Color(0x00000000), Color(0x99000000)],
+                    ),
+                  ),
+                  child: Text(
+                    credit == null || credit.isEmpty
+                        ? 'Photo · Google Maps'
+                        : 'Photo: $credit · Google Maps',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.manrope(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
