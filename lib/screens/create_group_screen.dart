@@ -187,9 +187,12 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
     }
     setState(() => _isLoading = true);
     try {
+      // Every network step has a cap so a weak connection can't leave the
+      // button spinning; the name falls back if the profile read is slow.
       final profile = await ref
           .read(profileServiceProvider)
-          .getUserProfile(userId);
+          .getUserProfile(userId)
+          .timeout(const Duration(seconds: 8), onTimeout: () => null);
       final groupService = ref.read(groupServiceProvider);
 
       final groupId = await groupService.createGroup(
@@ -210,8 +213,11 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
         try {
           final url = await ref
               .read(storageServiceProvider)
-              .uploadGroupImage(groupId: groupId, file: _photo!);
-          await groupService.setGroupIcon(groupId: groupId, iconUrl: url);
+              .uploadGroupImage(groupId: groupId, file: _photo!)
+              .timeout(const Duration(seconds: 30));
+          await groupService
+              .setGroupIcon(groupId: groupId, iconUrl: url)
+              .timeout(const Duration(seconds: 10));
         } catch (_) {
           /* keep the group even if the photo upload fails */
         }
@@ -224,20 +230,28 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
       final notFound = <String>[];
       for (final invite in _invites) {
         try {
-          final uid = await profileService.findUserId(invite);
+          final uid = await profileService
+              .findUserId(invite)
+              .timeout(const Duration(seconds: 8));
           if (uid == null) {
             notFound.add(invite);
             continue;
           }
-          final p = await profileService.getUserProfile(uid);
-          await groupService.addMemberToGroup(
-            groupId: groupId,
-            userId: uid,
-            userName: p?.name ?? 'Member',
-            // Only an email belongs in the email field — a handle would make
-            // the member row show "@fairul" where an address is expected.
-            userEmail: p?.email ?? (_looksLikeEmail(invite) ? invite : null),
-          );
+          final p = await profileService
+              .getUserProfile(uid)
+              .timeout(const Duration(seconds: 8));
+          await groupService
+              .addMemberToGroup(
+                groupId: groupId,
+                userId: uid,
+                userName: p?.name ?? 'Member',
+                // Only an email belongs in the email field — a handle would
+                // make the member row show "@fairul" where an address is
+                // expected.
+                userEmail:
+                    p?.email ?? (_looksLikeEmail(invite) ? invite : null),
+              )
+              .timeout(const Duration(seconds: 15));
         } catch (_) {
           notFound.add(invite);
         }
@@ -961,40 +975,24 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                 color: DT.surface,
                 border: Border(top: BorderSide(color: DT.border)),
               ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton.icon(
-                  onPressed: _canCreate ? _create : null,
-                  icon:
-                      _isLoading
-                          ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.4,
-                              color: Colors.white,
-                            ),
-                          )
-                          : const Icon(Icons.check_rounded, size: 18),
-                  label: Text(
-                    _isLoading ? '' : 'Create group',
-                    style: GoogleFonts.manrope(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_blockedReason != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        _blockedReason!,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.manrope(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: DT.textSecondary,
+                        ),
+                      ),
                     ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: DT.primary,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: DT.borderStrong,
-                    disabledForegroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    elevation: 0,
-                  ),
-                ),
+                  _createButton(),
+                ],
               ),
             ),
           ],
@@ -1002,6 +1000,50 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
       ),
     );
   }
+
+  /// Why Create is disabled, so a greyed-out button never looks frozen.
+  String? get _blockedReason {
+    if (_isLoading) return null;
+    if (_nameController.text.trim().length < 3) {
+      return 'Group name needs at least 3 characters';
+    }
+    if (_isMonthly) {
+      final v = double.tryParse(_amountController.text.trim());
+      if (v == null || v <= 0) return 'Enter a monthly amount above 0';
+    }
+    return null;
+  }
+
+  Widget _createButton() => SizedBox(
+    width: double.infinity,
+    height: 52,
+    child: ElevatedButton.icon(
+      onPressed: _canCreate ? _create : null,
+      icon:
+          _isLoading
+              ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.4,
+                  color: Colors.white,
+                ),
+              )
+              : const Icon(Icons.check_rounded, size: 18),
+      label: Text(
+        _isLoading ? '' : 'Create group',
+        style: GoogleFonts.manrope(fontSize: 15, fontWeight: FontWeight.w700),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: DT.primary,
+        foregroundColor: Colors.white,
+        disabledBackgroundColor: DT.borderStrong,
+        disabledForegroundColor: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        elevation: 0,
+      ),
+    ),
+  );
 }
 
 // ── small building blocks ──────────────────────────────────────────────────

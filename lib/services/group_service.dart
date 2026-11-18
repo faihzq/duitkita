@@ -44,18 +44,30 @@ class GroupService {
         'memberCount': 1,
       };
 
-      final groupDoc = await _groups.add(groupData);
-
-      // Add creator as admin member
-      await groupDoc.collection('members').doc(createdBy).set({
-        'userId': createdBy,
-        'userName': creatorName,
-        'userEmail': creatorEmail,
-        'isAdmin': true,
-        'joinedAt': now,
-        'totalPaid': 0.0,
-        'paymentCount': 0,
-      });
+      // The members rule reads the group's createdBy with get(), so the group
+      // must be committed on the server first: not a batch, and not two
+      // writes fired together (both were denied when tried on a device).
+      //
+      // A write only completes once the server acknowledges it, so on a weak
+      // connection an await never returns and the Create button spins
+      // forever. The write is already in the local cache and syncs by itself
+      // (in order), so after a short wait carry on.
+      const ack = Duration(seconds: 10);
+      final groupDoc = _groups.doc();
+      await groupDoc.set(groupData).timeout(ack, onTimeout: () {});
+      await groupDoc
+          .collection('members')
+          .doc(createdBy)
+          .set({
+            'userId': createdBy,
+            'userName': creatorName,
+            'userEmail': creatorEmail,
+            'isAdmin': true,
+            'joinedAt': now,
+            'totalPaid': 0.0,
+            'paymentCount': 0,
+          })
+          .timeout(ack, onTimeout: () {});
 
       return groupDoc.id;
     } catch (e) {

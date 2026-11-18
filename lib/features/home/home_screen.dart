@@ -20,6 +20,7 @@ import 'package:duitkita/features/payments/pending_payments_review_screen.dart';
 import 'package:duitkita/features/profile/profile_screen.dart';
 import 'package:duitkita/features/onboarding/onboarding_screen.dart';
 import 'package:duitkita/features/trips/trips_list_screen.dart';
+import 'package:duitkita/screens/create_group_screen.dart';
 import 'package:duitkita/features/makan/makan_home_card.dart';
 import 'package:duitkita/widgets/group_icon_avatar.dart';
 import 'package:duitkita/widgets/help_sheet.dart';
@@ -1069,7 +1070,9 @@ class _QuickActions extends StatelessWidget {
         DT.catGroupsSoft,
         DT.catGroups,
         () {
-          onTabChange?.call(1);
+          Navigator.of(
+            context,
+          ).push(AppTheme.slideRoute(const CreateGroupScreen()));
         },
       ),
       _Action(
