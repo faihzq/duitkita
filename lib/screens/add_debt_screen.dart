@@ -12,7 +12,9 @@ import 'package:duitkita/widgets/floating_field.dart';
 const _kDueDays = [1, 5, 10, 15, 25, 28];
 
 class AddDebtScreen extends ConsumerStatefulWidget {
-  const AddDebtScreen({super.key});
+  /// Opens on a bill rather than a debt, e.g. from "Bill / subscription".
+  final bool startAsBill;
+  const AddDebtScreen({super.key, this.startAsBill = false});
   @override
   ConsumerState<AddDebtScreen> createState() => _AddDebtScreenState();
 }
@@ -42,6 +44,10 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.startAsBill) {
+      _type = 'bill';
+      _category = _categories.first.value;
+    }
     _totalController.addListener(_refresh);
     _monthlyController.addListener(_refresh);
     _titleController.addListener(_refresh);

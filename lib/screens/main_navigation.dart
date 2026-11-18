@@ -14,6 +14,8 @@ import 'package:duitkita/features/profile/profile_screen.dart';
 import 'package:duitkita/features/add_entry/add_entry_sheet.dart';
 import 'package:duitkita/features/groups/group_detail_screen.dart';
 import 'package:duitkita/features/jdt/jdt_matches_screen.dart';
+import 'package:duitkita/features/payments/add_payment_screen.dart';
+import 'package:duitkita/screens/add_debt_screen.dart';
 import 'package:duitkita/screens/debt_detail_screen.dart';
 import 'package:duitkita/services/match_service.dart';
 import 'package:duitkita/services/notification_service.dart';
@@ -113,13 +115,36 @@ class _MainNavigationState extends ConsumerState<MainNavigation> {
     await UpdateService.checkForUpdate(context);
   }
 
-  void _openAddEntry() {
-    showModalBottomSheet(
+  Future<void> _openAddEntry() async {
+    final choice = await showModalBottomSheet<AddEntryChoice>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) => const AddEntrySheet(),
     );
+    if (choice == null || !mounted) return;
+    // The sheet only picks; the real screens do the work, so every entry made
+    // from "+" follows the same flow as from the group or debt page.
+    final now = DateTime.now();
+    switch (choice) {
+      case PayGroupChoice(:final group):
+        Navigator.of(context).push(
+          AppTheme.slideRoute(
+            AddPaymentScreen(
+              groupId: group.id,
+              monthlyAmount: group.monthlyAmount,
+              selectedMonth: now.month,
+              selectedYear: now.year,
+            ),
+          ),
+        );
+      case AddBillChoice():
+        Navigator.of(
+          context,
+        ).push(AppTheme.slideRoute(const AddDebtScreen(startAsBill: true)));
+      case PayDebtChoice(:final debt):
+        showRecordDebtPayment(context, ref, debt);
+    }
   }
 
   @override

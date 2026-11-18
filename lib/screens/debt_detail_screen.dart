@@ -825,231 +825,11 @@ class DebtDetailScreen extends ConsumerWidget {
     );
   }
 
-  void _showRecordPayment(BuildContext context, WidgetRef ref, DebtModel debt) {
-    final amountCtrl = TextEditingController(
-      text: debt.monthlyPayment.toStringAsFixed(2),
-    );
-    final notesCtrl = TextEditingController();
-    DateTime date = DateTime.now();
-    final accentColor = debt.isDebt ? DT.catDebts : DT.catBills;
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: DT.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder:
-          (ctx) => StatefulBuilder(
-            builder:
-                (ctx, setS) => Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    DS.xl,
-                    DS.xl,
-                    DS.xl,
-                    MediaQuery.of(ctx).viewInsets.bottom + DS.xl,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Handle
-                      Center(
-                        child: Container(
-                          width: 36,
-                          height: 4,
-                          decoration: BoxDecoration(
-                            color: DT.border,
-                            borderRadius: BorderRadius.circular(2),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: DS.lg),
-                      Text(
-                        'Record Payment',
-                        style: GoogleFonts.manrope(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                          color: DT.text,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        'for ${debt.title}',
-                        style: GoogleFonts.manrope(
-                          fontSize: 13,
-                          color: DT.textSecondary,
-                        ),
-                      ),
-                      const SizedBox(height: DS.lg),
-
-                      FloatingField(
-                        controller: amountCtrl,
-                        gap: 0,
-                        label: 'Amount (RM)',
-                        icon: Icons.payments_outlined,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                        ],
-                      ),
-                      const SizedBox(height: DS.md),
-
-                      GestureDetector(
-                        onTap: () async {
-                          final p = await showDatePicker(
-                            context: ctx,
-                            initialDate: date,
-                            firstDate: DateTime(2000),
-                            lastDate: DateTime.now(),
-                            builder:
-                                (c, child) => Theme(
-                                  data: Theme.of(c).copyWith(
-                                    colorScheme: const ColorScheme.light(
-                                      primary: DT.primary,
-                                    ),
-                                  ),
-                                  child: child!,
-                                ),
-                          );
-                          if (p != null) setS(() => date = p);
-                        },
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 14,
-                          ),
-                          decoration: BoxDecoration(
-                            color: DT.surface,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: DT.border),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.calendar_today_outlined,
-                                size: 18,
-                                color: DT.textSecondary,
-                              ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Payment Date',
-                                      style: GoogleFonts.manrope(
-                                        fontSize: 11,
-                                        color: DT.textTertiary,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      '${date.day}/${date.month}/${date.year}',
-                                      style: GoogleFonts.manrope(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
-                                        color: DT.text,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Icon(
-                                Icons.edit_calendar_outlined,
-                                size: 16,
-                                color: DT.textTertiary,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: DS.md),
-
-                      FloatingField(
-                        controller: notesCtrl,
-                        gap: 0,
-                        label: 'Notes (optional)',
-                        icon: Icons.notes_rounded,
-                        hint: 'e.g., Monthly installment',
-                      ),
-                      const SizedBox(height: DS.xl),
-
-                      GestureDetector(
-                        onTap: () async {
-                          final amount = double.tryParse(
-                            amountCtrl.text.trim(),
-                          );
-                          if (amount == null || amount <= 0) {
-                            showSnackBar(
-                              ctx,
-                              'Enter a valid amount',
-                              isError: true,
-                            );
-                            return;
-                          }
-                          try {
-                            final svc = ref.read(debtServiceProvider);
-                            await svc.addDebtPayment(
-                              debtId: debtId,
-                              amount: amount,
-                              paymentDate: date,
-                              notes:
-                                  notesCtrl.text.trim().isEmpty
-                                      ? null
-                                      : notesCtrl.text.trim(),
-                            );
-                            if (debt.isDebt &&
-                                debt.totalPaid + amount >= debt.totalAmount) {
-                              await svc.markDebtComplete(debtId);
-                            }
-                            if (ctx.mounted) {
-                              Navigator.of(ctx).pop();
-                              showSnackBar(context, 'Payment recorded!');
-                            }
-                          } catch (e) {
-                            if (ctx.mounted) {
-                              showSnackBar(ctx, 'Failed: $e', isError: true);
-                            }
-                          }
-                        },
-                        child: Container(
-                          height: 50,
-                          decoration: BoxDecoration(
-                            color: accentColor,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.check_circle_outline_rounded,
-                                color: Colors.white,
-                                size: 20,
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                'Save Payment',
-                                style: GoogleFonts.manrope(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-          ),
-    );
-  }
+  void _showRecordPayment(
+    BuildContext context,
+    WidgetRef ref,
+    DebtModel debt,
+  ) => showRecordDebtPayment(context, ref, debt);
 
   void _showEditSheet(BuildContext context, WidgetRef ref, DebtModel debt) {
     final titleCtrl = TextEditingController(text: debt.title);
@@ -1572,5 +1352,236 @@ class _PaymentTile extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// The "record a payment" sheet for [debt]. Also used by the add-entry sheet,
+/// so a loan payment made from there behaves exactly like one made here.
+void showRecordDebtPayment(
+  BuildContext context,
+  WidgetRef ref,
+  DebtModel debt,
+) {
+  final debtId = debt.id;
+  final amountCtrl = TextEditingController(
+    text: debt.monthlyPayment.toStringAsFixed(2),
+  );
+  final notesCtrl = TextEditingController();
+  DateTime date = DateTime.now();
+  final accentColor = debt.isDebt ? DT.catDebts : DT.catBills;
+
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: DT.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
+    builder:
+        (ctx) => StatefulBuilder(
+          builder:
+              (ctx, setS) => Padding(
+                padding: EdgeInsets.fromLTRB(
+                  DS.xl,
+                  DS.xl,
+                  DS.xl,
+                  MediaQuery.of(ctx).viewInsets.bottom + DS.xl,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Handle
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: DT.border,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: DS.lg),
+                    Text(
+                      'Record Payment',
+                      style: GoogleFonts.manrope(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: DT.text,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'for ${debt.title}',
+                      style: GoogleFonts.manrope(
+                        fontSize: 13,
+                        color: DT.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: DS.lg),
+
+                    FloatingField(
+                      controller: amountCtrl,
+                      gap: 0,
+                      label: 'Amount (RM)',
+                      icon: Icons.payments_outlined,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        decimal: true,
+                      ),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      ],
+                    ),
+                    const SizedBox(height: DS.md),
+
+                    GestureDetector(
+                      onTap: () async {
+                        final p = await showDatePicker(
+                          context: ctx,
+                          initialDate: date,
+                          firstDate: DateTime(2000),
+                          lastDate: DateTime.now(),
+                          builder:
+                              (c, child) => Theme(
+                                data: Theme.of(c).copyWith(
+                                  colorScheme: const ColorScheme.light(
+                                    primary: DT.primary,
+                                  ),
+                                ),
+                                child: child!,
+                              ),
+                        );
+                        if (p != null) setS(() => date = p);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 14,
+                        ),
+                        decoration: BoxDecoration(
+                          color: DT.surface,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: DT.border),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.calendar_today_outlined,
+                              size: 18,
+                              color: DT.textSecondary,
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Payment Date',
+                                    style: GoogleFonts.manrope(
+                                      fontSize: 11,
+                                      color: DT.textTertiary,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${date.day}/${date.month}/${date.year}',
+                                    style: GoogleFonts.manrope(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: DT.text,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(
+                              Icons.edit_calendar_outlined,
+                              size: 16,
+                              color: DT.textTertiary,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: DS.md),
+
+                    FloatingField(
+                      controller: notesCtrl,
+                      gap: 0,
+                      label: 'Notes (optional)',
+                      icon: Icons.notes_rounded,
+                      hint: 'e.g., Monthly installment',
+                    ),
+                    const SizedBox(height: DS.xl),
+
+                    GestureDetector(
+                      onTap: () async {
+                        final amount = double.tryParse(amountCtrl.text.trim());
+                        if (amount == null || amount <= 0) {
+                          showSnackBar(
+                            ctx,
+                            'Enter a valid amount',
+                            isError: true,
+                          );
+                          return;
+                        }
+                        try {
+                          final svc = ref.read(debtServiceProvider);
+                          await svc.addDebtPayment(
+                            debtId: debtId,
+                            amount: amount,
+                            paymentDate: date,
+                            notes:
+                                notesCtrl.text.trim().isEmpty
+                                    ? null
+                                    : notesCtrl.text.trim(),
+                          );
+                          if (debt.isDebt &&
+                              debt.totalPaid + amount >= debt.totalAmount) {
+                            await svc.markDebtComplete(debtId);
+                          }
+                          if (ctx.mounted) {
+                            Navigator.of(ctx).pop();
+                            showSnackBar(context, 'Payment recorded!');
+                          }
+                        } catch (e) {
+                          if (ctx.mounted) {
+                            showSnackBar(ctx, 'Failed: $e', isError: true);
+                          }
+                        }
+                      },
+                      child: Container(
+                        height: 50,
+                        decoration: BoxDecoration(
+                          color: accentColor,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(
+                              Icons.check_circle_outline_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'Save Payment',
+                              style: GoogleFonts.manrope(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+        ),
   );
 }
