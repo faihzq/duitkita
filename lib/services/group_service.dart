@@ -139,8 +139,12 @@ class GroupService {
         throw Exception('User is already a member of this group');
       }
 
-      // Add member
-      await memberDoc.set({
+      // Member doc and the group's member list change together, so a failure
+      // can't leave someone half-added (a member row nobody can see, or an id
+      // in memberIds with no member row). Both rules read only the state
+      // before the batch, so batching them is allowed.
+      final batch = _firestore.batch();
+      batch.set(memberDoc, {
         'userId': userId,
         'userName': userName,
         'userEmail': userEmail,
@@ -149,13 +153,12 @@ class GroupService {
         'totalPaid': 0.0,
         'paymentCount': 0,
       });
-
-      // Update group member count and IDs
-      await groupDoc.update({
+      batch.update(groupDoc, {
         'memberIds': FieldValue.arrayUnion([userId]),
         'memberCount': FieldValue.increment(1),
         'updatedAt': DateTime.now(),
       });
+      await batch.commit();
     } catch (e) {
       throw Exception('Failed to add member: $e');
     }
@@ -169,15 +172,15 @@ class GroupService {
     try {
       final groupDoc = _groups.doc(groupId);
 
-      // Delete member document
-      await groupDoc.collection('members').doc(userId).delete();
-
-      // Update group member count and IDs
-      await groupDoc.update({
+      // Together, for the same reason as adding a member.
+      final batch = _firestore.batch();
+      batch.delete(groupDoc.collection('members').doc(userId));
+      batch.update(groupDoc, {
         'memberIds': FieldValue.arrayRemove([userId]),
         'memberCount': FieldValue.increment(-1),
         'updatedAt': DateTime.now(),
       });
+      await batch.commit();
     } catch (e) {
       throw Exception('Failed to remove member: $e');
     }

@@ -4,9 +4,67 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:duitkita/models/payment_model.dart';
 
 class PaymentService {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  PaymentService({FirebaseFirestore? firestore})
+    : _firestore = firestore ?? FirebaseFirestore.instance;
+
+  final FirebaseFirestore _firestore;
 
   CollectionReference get _payments => _firestore.collection('payments');
+
+  /// Submits one payment per entry and adds them to the member's stats, in a
+  /// single batch: all of it lands or none of it, so the stats can never be
+  /// counted without the payments (or the other way round).
+  ///
+  /// Returns false when the server did not confirm within [ack]. The batch is
+  /// already saved on the phone and syncs when the connection is back;
+  /// waiting longer would only leave the Submit button spinning.
+  Future<bool> submitPayments({
+    required String groupId,
+    required String userId,
+    required String userName,
+    required List<({double amount, DateTime date, String? notes})> entries,
+    String? receiptUrl,
+    bool autoApprove = false,
+    Duration ack = const Duration(seconds: 10),
+  }) async {
+    if (entries.isEmpty) return true;
+    final batch = _firestore.batch();
+    final now = DateTime.now();
+    var total = 0.0;
+    for (final e in entries) {
+      total += e.amount;
+      batch.set(_payments.doc(), {
+        'groupId': groupId,
+        'userId': userId,
+        'userName': userName,
+        'amount': e.amount,
+        'paymentDate': e.date,
+        'month': e.date.month,
+        'year': e.date.year,
+        'notes': e.notes,
+        'receiptUrl': receiptUrl,
+        'createdAt': now,
+        'paymentMethod': 'cash',
+        'paymentStatus': autoApprove ? 'confirmed' : 'pending',
+      });
+    }
+    // Stats are counted at submission only; confirming later skips them.
+    batch.update(
+      _firestore
+          .collection('groups')
+          .doc(groupId)
+          .collection('members')
+          .doc(userId),
+      {
+        'totalPaid': FieldValue.increment(total),
+        'paymentCount': FieldValue.increment(entries.length),
+      },
+    );
+    return batch
+        .commit()
+        .then((_) => true)
+        .timeout(ack, onTimeout: () => false);
+  }
 
   // Add payment
   Future<void> addPayment({

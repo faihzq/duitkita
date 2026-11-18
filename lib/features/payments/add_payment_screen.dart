@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -202,20 +203,34 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
     String? receiptUrl;
 
     try {
+      // An upload cannot wait offline the way a Firestore write can, so cap
+      // it and say why, rather than spinning or silently dropping the receipt.
       if (_receiptFile != null) {
-        receiptUrl = await ref
-            .read(storageServiceProvider)
-            .uploadReceipt(
-              groupId: widget.groupId,
-              userId: userId,
-              file: _receiptFile!,
-            );
+        try {
+          receiptUrl = await ref
+              .read(storageServiceProvider)
+              .uploadReceipt(
+                groupId: widget.groupId,
+                userId: userId,
+                file: _receiptFile!,
+              )
+              .timeout(const Duration(seconds: 60));
+        } on TimeoutException {
+          if (!mounted) return;
+          showSnackBar(
+            context,
+            'Receipt upload is taking too long — check your connection and '
+            'try again',
+            isError: true,
+          );
+          return;
+        }
       }
 
       final profile = await ref
           .read(profileServiceProvider)
-          .getUserProfile(userId);
-      final paymentService = ref.read(paymentServiceProvider);
+          .getUserProfile(userId)
+          .timeout(const Duration(seconds: 8), onTimeout: () => null);
       final notes =
           _notesController.text.trim().isEmpty
               ? null
@@ -229,36 +244,33 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
           double.tryParse(_amountController.text) ?? widget.monthlyAmount;
       final perMonthAmount = totalAmount / _selectedMonths.length;
 
-      for (final (year, month) in _sortedMonths) {
-        final paymentDate = DateTime(year, month, date.day.clamp(1, 28));
-        await paymentService.addPayment(
-          groupId: widget.groupId,
-          userId: userId,
-          userName: profile?.name ?? 'Unknown',
-          amount: perMonthAmount,
-          paymentDate: paymentDate,
-          notes:
-              _selectedMonths.length > 1
-                  ? '${notes != null ? '$notes | ' : ''}${_monthNames[month - 1]} $year'
-                  : notes,
-          receiptUrl: receiptUrl,
-          autoApprove: autoApprove,
-        );
-      }
-
-      await ref
-          .read(groupServiceProvider)
-          .updateMemberStats(
+      final synced = await ref
+          .read(paymentServiceProvider)
+          .submitPayments(
             groupId: widget.groupId,
             userId: userId,
-            amount: totalAmount,
-            count: _selectedMonths.length,
+            userName: profile?.name ?? 'Unknown',
+            receiptUrl: receiptUrl,
+            autoApprove: autoApprove,
+            entries: [
+              for (final (year, month) in _sortedMonths)
+                (
+                  amount: perMonthAmount,
+                  date: DateTime(year, month, date.day.clamp(1, 28)),
+                  notes:
+                      _selectedMonths.length > 1
+                          ? '${notes != null ? '$notes | ' : ''}${_monthNames[month - 1]} $year'
+                          : notes,
+                ),
+            ],
           );
 
       if (!mounted) return;
       final monthCount = _selectedMonths.length;
       final msg =
-          monthCount > 1
+          !synced
+              ? 'Saved on your phone — it will sync when your connection is back'
+              : monthCount > 1
               ? '$monthCount months ${autoApprove ? 'confirmed' : 'submitted for review'}!'
               : autoApprove
               ? 'Payment confirmed automatically!'
