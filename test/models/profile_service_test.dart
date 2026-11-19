@@ -103,4 +103,39 @@ void main() {
     expect(data['fcmToken'], 't1');
     expect(data['name'], 'Fairul Haziq');
   });
+
+  group('whose profile comes from where', () {
+    late ProfileService signedInAsU1;
+
+    setUp(() async {
+      signedInAsU1 = ProfileService(firestore: db, currentUid: () => 'u1');
+      await db.collection('users').doc('u1').set({
+        'name': 'Me',
+        'email': 'me@example.com',
+      });
+      await db.collection('users').doc('u2').set({
+        'name': 'Private name',
+        'email': 'them@example.com',
+        'phoneNumber': '+60123456789',
+      });
+      await db.collection('public_profiles').doc('u2').set({'name': 'Them'});
+    });
+
+    test('your own profile is the full private one', () async {
+      final me = await signedInAsU1.getUserProfile('u1');
+      expect(me?.name, 'Me');
+      expect(me?.email, 'me@example.com');
+    });
+
+    test('anyone else is read from public_profiles, without contact details',
+        () async {
+      final them = await signedInAsU1.getUserProfile('u2');
+      expect(them?.name, 'Them');
+      expect(them?.email, isNull);
+      expect(them?.phoneNumber, isNull);
+
+      final streamed = await signedInAsU1.getUserProfileStream('u2').first;
+      expect(streamed?.name, 'Them');
+    });
+  });
 }

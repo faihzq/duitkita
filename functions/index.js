@@ -1,4 +1,9 @@
-const { onDocumentCreated, onDocumentUpdated, onDocumentDeleted } = require("firebase-functions/v2/firestore");
+const {
+  onDocumentCreated,
+  onDocumentUpdated,
+  onDocumentDeleted,
+  onDocumentWritten,
+} = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
@@ -8,6 +13,7 @@ const { getMessaging } = require("firebase-admin/messaging");
 const { getStorage } = require("firebase-admin/storage");
 const crypto = require("crypto");
 const sharp = require("sharp");
+const { publicProfileOf, samePublicProfile, emailQueryOf } = require("./public_profiles");
 
 // Google Maps Routes key — set with:
 //   firebase functions:secrets:set MAPS_API_KEY
@@ -16,6 +22,57 @@ const MAPS_API_KEY = defineSecret("MAPS_API_KEY");
 initializeApp();
 
 const db = getFirestore();
+
+/**
+ * Keeps public_profiles/{uid} — the part of a profile other people may read —
+ * in step with users/{uid}, which only its owner can read.
+ * Triggers on: users/{uid} — any write
+ */
+exports.mirrorPublicProfile = onDocumentWritten(
+  { document: "users/{uid}", region: "asia-southeast1" },
+  async (event) => {
+    const ref = db.collection("public_profiles").doc(event.params.uid);
+    const before = publicProfileOf(event.data?.before?.data());
+    const after = publicProfileOf(event.data?.after?.data());
+
+    if (after === null) {
+      await ref.delete();
+      return;
+    }
+    // Most writes are device tokens and settings; leave the copy alone then.
+    if (samePublicProfile(before, after)) return;
+    await ref.set({ ...after, updatedAt: FieldValue.serverTimestamp() });
+  }
+);
+
+/**
+ * Resolves an email address to an account, for adding a member or traveller.
+ * Needed because users/{uid} is private, so clients can no longer query it.
+ * Returns only the uid — never the profile.
+ */
+exports.findUserByEmail = onCall(
+  { region: "asia-southeast1" },
+  async (request) => {
+    if (!request.auth) {
+      throw new HttpsError("unauthenticated", "Sign in to look people up.");
+    }
+    const email = emailQueryOf(request.data?.email);
+    if (!email) {
+      throw new HttpsError("invalid-argument", "That is not an email address.");
+    }
+
+    const candidates = [...new Set([email, email.toLowerCase()])];
+    for (const candidate of candidates) {
+      const snap = await db
+        .collection("users")
+        .where("email", "==", candidate)
+        .limit(1)
+        .get();
+      if (!snap.empty) return { uid: snap.docs[0].id };
+    }
+    return { uid: null };
+  }
+);
 
 /**
  * When a new member is added to a group, send them a push notification.

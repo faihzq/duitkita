@@ -21,6 +21,9 @@ flutter analyze
 # Tests
 flutter test
 flutter test test/widget_test.dart  # single file
+
+# Security rules tests (Firestore + Storage emulators; needs Java + firebase CLI)
+cd rules_tests && npm install && npm run emulate
 ```
 
 ## Architecture
@@ -58,8 +61,12 @@ groups/{groupId}
 
 debts/{debtId}              ← top-level, peer-to-peer
 
-users/{userId}              ← profiles
+users/{userId}              ← profiles — readable by their owner only
+public_profiles/{userId}    ← name/username/photo, mirrored by the
+                              mirrorPublicProfile function; anyone signed in reads
 ```
+
+`ProfileService.getUserProfile(uid)` reads `users` for the signed-in user and `public_profiles` for anyone else, so other people's email and phone are never available on the client. Email lookup goes through the `findUserByEmail` callable.
 
 Payment status flow: `pending` → `confirmed` / `rejected`.
 

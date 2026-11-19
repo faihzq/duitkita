@@ -25,10 +25,45 @@ service cloud.firestore {
         request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)).data.memberIds;
     }
 
-    // Users collection
+    function groupDoc(groupId) {
+      return get(/databases/$(database)/documents/groups/$(groupId)).data;
+    }
+
+    // Money amounts must be real, positive numbers. The cap only catches
+    // typos and scripted junk; no family fund moves a million ringgit.
+    function validAmount(data) {
+      return data.amount is number && data.amount > 0 && data.amount <= 1000000;
+    }
+
+    // A new payment for [groupId]. Admins record anything (bulk import writes
+    // confirmed payments for other members). Everyone else submits their own,
+    // and only as pending — unless the group auto-approves, which is checked
+    // here against the group document, never trusted from the app.
+    function canCreatePayment(groupId) {
+      let data = request.resource.data;
+      return isSignedIn() &&
+             isGroupMember(groupId) &&
+             validAmount(data) &&
+             (isGroupAdmin(groupId) ||
+              (request.auth.uid == data.userId &&
+               (data.paymentStatus == 'pending' ||
+                (data.paymentStatus == 'confirmed' &&
+                 groupDoc(groupId).get('autoApprovePayments', false) == true))));
+    }
+
+    // Users collection — private to its owner: it holds email, phone number
+    // and device tokens. What other people may see (name, handle, photo) is
+    // mirrored into public_profiles by a Cloud Function.
     match /users/{userId} {
-      allow read: if isSignedIn();
+      allow read: if isOwner(userId);
       allow write: if isOwner(userId);
+    }
+
+    // Public face of a profile. Written only by the mirrorPublicProfile
+    // function, so nothing private can be copied in by a client.
+    match /public_profiles/{userId} {
+      allow read: if isSignedIn();
+      allow write: if false;
     }
 
     // Username reservations — the uniqueness index for handles.
@@ -121,10 +156,7 @@ service cloud.firestore {
         allow read: if isSignedIn() && isGroupMember(groupId);
 
         // Members can submit their own payment; admins can submit for anyone (bulk import)
-        allow create: if isSignedIn() &&
-                         isGroupMember(groupId) &&
-                         (request.auth.uid == request.resource.data.userId ||
-                          isGroupAdmin(groupId));
+        allow create: if canCreatePayment(groupId);
 
         // Only group admin can verify/reject payments
         allow update: if isSignedIn() && isGroupAdmin(groupId);
@@ -142,9 +174,7 @@ service cloud.firestore {
         request.auth.uid == resource.data.userId ||
         isGroupMember(resource.data.groupId)
       );
-      allow create: if isSignedIn() &&
-                       request.auth.uid == request.resource.data.userId &&
-                       isGroupMember(request.resource.data.groupId);
+      allow create: if canCreatePayment(request.resource.data.groupId);
       allow update: if isSignedIn() && isGroupAdmin(resource.data.groupId);
       allow delete: if isSignedIn() && (
         request.auth.uid == resource.data.userId ||
@@ -169,10 +199,17 @@ service cloud.firestore {
       allow read: if isSignedIn() &&
                      isGroupMember(resource.data.groupId);
 
-      // Members can create expense requests for themselves
+      // Members can create expense requests for themselves, as pending — or
+      // already approved when they are an admin or the group auto-approves.
       allow create: if isSignedIn() &&
                        request.auth.uid == request.resource.data.requestedBy &&
-                       isGroupMember(request.resource.data.groupId);
+                       isGroupMember(request.resource.data.groupId) &&
+                       validAmount(request.resource.data) &&
+                       (request.resource.data.status == 'pending' ||
+                        (request.resource.data.status == 'approved' &&
+                         (isGroupAdmin(request.resource.data.groupId) ||
+                          groupDoc(request.resource.data.groupId)
+                            .get('autoApproveExpenses', false) == true)));
 
       // Only group admin can approve/reject expenses
       allow update: if isSignedIn() &&

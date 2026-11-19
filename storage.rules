@@ -2,19 +2,40 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    // Receipts: only group members can read, only authenticated users can upload
+    // Receipts: group members read and upload; the uploader or an admin deletes.
+    // Files are named receipt_{uid}_{timestamp}.{ext} (StorageService), so the
+    // name says who uploaded it.
+    //
+    // Download URLs carry their own token and skip these rules, which is fine:
+    // the URL is only stored on payment documents, readable by group members.
     match /receipts/{groupId}/{fileName} {
-      // Authenticated users can read receipts for groups they belong to
-      allow read: if request.auth != null;
+      function isMember() {
+        return request.auth != null
+               && request.auth.uid in firestore.get(/databases/(default)/documents/groups/$(groupId)).data.memberIds;
+      }
 
-      // Authenticated users can upload files (max 10MB, images and PDFs only)
-      allow create: if request.auth != null
+      function isAdmin() {
+        return request.auth != null
+               && firestore.get(/databases/(default)/documents/groups/$(groupId)/members/$(request.auth.uid)).data.isAdmin == true;
+      }
+
+      function isUploader() {
+        return request.auth != null
+               && fileName.matches('receipt_' + request.auth.uid + '_.*');
+      }
+
+      allow read: if isMember();
+
+      // Max 10MB, images and PDFs only, under your own name, never over an
+      // existing file (resource is null only for a new object).
+      allow create: if resource == null
+                    && isMember()
+                    && isUploader()
                     && request.resource.size < 10 * 1024 * 1024
                     && (request.resource.contentType.matches('image/.*')
                         || request.resource.contentType == 'application/pdf');
 
-      // Only the uploader can delete (filename contains their userId)
-      allow delete: if request.auth != null;
+      allow delete: if isUploader() || isAdmin();
     }
 
     // Profile images: anyone can read, only owner can upload/delete

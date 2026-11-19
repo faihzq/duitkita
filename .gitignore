@@ -81,3 +81,6 @@ lib/config/api_config.dart
 
 # Build-time secrets (--dart-define-from-file)
 secrets.json
+
+# Rules emulator tests
+rules_tests/node_modules/

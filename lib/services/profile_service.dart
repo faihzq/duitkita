@@ -1,5 +1,6 @@
 // lib/services/profile_service.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,34 +15,61 @@ class UsernameTakenException implements Exception {
 }
 
 class ProfileService {
-  ProfileService({FirebaseFirestore? firestore})
-    : _firestore = firestore ?? FirebaseFirestore.instance;
+  ProfileService({
+    FirebaseFirestore? firestore,
+    FirebaseFunctions? functions,
+    String? Function()? currentUid,
+  }) : _firestore = firestore ?? FirebaseFirestore.instance,
+       _functionsOverride = functions,
+       _currentUid = currentUid ?? _signedInUid;
 
   final FirebaseFirestore _firestore;
+  final FirebaseFunctions? _functionsOverride;
+  final String? Function() _currentUid;
 
-  // Collection reference
-  CollectionReference get _users => _firestore.collection('users');
+  FirebaseFunctions get _functions =>
+      _functionsOverride ??
+      FirebaseFunctions.instanceFor(region: 'asia-southeast1');
 
-  // Get user profile stream
-  Stream<UserProfile?> getUserProfileStream(String uid) {
-    return _users.doc(uid).snapshots().map((snapshot) {
-      if (snapshot.exists && snapshot.data() != null) {
-        return UserProfile.fromMap(
-          snapshot.data() as Map<String, dynamic>,
-          uid,
-        );
-      }
-      return null;
-    });
+  static String? _signedInUid() {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      return null; // Firebase not initialised (tests).
+    }
   }
 
-  // Get user profile future
+  // users/{uid} is private to its owner (email, phone, device tokens). Anyone
+  // else's profile is read from public_profiles/{uid}: name, handle and photo,
+  // mirrored there by the mirrorPublicProfile Cloud Function.
+  CollectionReference get _users => _firestore.collection('users');
+  CollectionReference get _publicProfiles =>
+      _firestore.collection('public_profiles');
+
+  DocumentReference _profileDoc(String uid) =>
+      uid == _currentUid() ? _users.doc(uid) : _publicProfiles.doc(uid);
+
+  static UserProfile? _fromSnapshot(DocumentSnapshot snapshot, String uid) {
+    final data = snapshot.data() as Map<String, dynamic>?;
+    if (!snapshot.exists || data == null) return null;
+    return UserProfile.fromMap(data, uid);
+  }
+
+  /// Your own full profile, or someone else's public one.
+  Stream<UserProfile?> getUserProfileStream(String uid) {
+    return _profileDoc(
+      uid,
+    ).snapshots().map((snapshot) => _fromSnapshot(snapshot, uid));
+  }
+
+  /// Your own full profile, or someone else's public one.
   Future<UserProfile?> getUserProfile(String uid) async {
-    final doc = await _users.doc(uid).get();
-    if (doc.exists && doc.data() != null) {
-      return UserProfile.fromMap(doc.data() as Map<String, dynamic>, uid);
-    }
-    return null;
+    return _fromSnapshot(await _profileDoc(uid).get(), uid);
+  }
+
+  /// Always the private document — only valid for the signed-in user.
+  Future<UserProfile?> _ownProfile(String uid) async {
+    return _fromSnapshot(await _users.doc(uid).get(), uid);
   }
 
   CollectionReference get _usernames => _firestore.collection('usernames');
@@ -167,7 +195,7 @@ class ProfileService {
   /// useless while most of them are unfindable.
   Future<String?> ensureUsername(String uid) async {
     try {
-      final profile = await getUserProfile(uid);
+      final profile = await _ownProfile(uid);
       if (profile == null) return null; // Nothing to put a handle on yet.
       final existing = profile.username;
       if (existing != null && existing.isNotEmpty) return existing;
@@ -197,16 +225,14 @@ class ProfileService {
     return null;
   }
 
-  // Get user ID by email
+  /// Resolves an email to an account. Done server-side by the findUserByEmail
+  /// function, because other people's users documents are not readable here.
   Future<String?> getUserIdByEmail(String email) async {
     try {
-      final querySnapshot =
-          await _users.where('email', isEqualTo: email).limit(1).get();
-
-      if (querySnapshot.docs.isNotEmpty) {
-        return querySnapshot.docs.first.id;
-      }
-      return null;
+      final result = await _functions
+          .httpsCallable('findUserByEmail')
+          .call<Map<String, dynamic>>({'email': email.trim()});
+      return result.data['uid'] as String?;
     } catch (e) {
       debugPrint('Error getting user ID by email: $e');
       return null;
