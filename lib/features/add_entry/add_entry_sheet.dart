@@ -109,8 +109,8 @@ class _AddEntrySheetState extends ConsumerState<AddEntrySheet> {
                 GestureDetector(
                   onTap: () => Navigator.of(context).pop(),
                   child: Container(
-                    width: 36,
-                    height: 36,
+                    width: 44,
+                    height: 44,
                     decoration: BoxDecoration(
                       color: DT.surface,
                       borderRadius: BorderRadius.circular(10),
@@ -562,7 +562,7 @@ class _Label extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     text,
     style: GoogleFonts.manrope(
-      fontSize: 10,
+      fontSize: 11,
       fontWeight: FontWeight.w700,
       color: DT.textSecondary,
       letterSpacing: 0.8,

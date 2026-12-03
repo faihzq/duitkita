@@ -657,7 +657,7 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
   Widget _sectionLabel(String text) => Text(
     text,
     style: GoogleFonts.manrope(
-      fontSize: 10,
+      fontSize: 11,
       fontWeight: FontWeight.w700,
       color: DT.textSecondary,
       letterSpacing: 0.5,
@@ -691,8 +691,8 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
                   GestureDetector(
                     onTap: () => Navigator.of(context).pop(),
                     child: Container(
-                      width: 38,
-                      height: 38,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(11),
@@ -911,7 +911,7 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
                   Text(
                     'ACCOUNT HOLDER',
                     style: GoogleFonts.manrope(
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: DT.textTertiary,
                       letterSpacing: 0.4,
@@ -997,7 +997,7 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
                       child: Text(
                         'CURRENT',
                         style: GoogleFonts.manrope(
-                          fontSize: 9,
+                          fontSize: 11,
                           fontWeight: FontWeight.w700,
                           color: DT.accentDeep,
                           letterSpacing: 0.4,
@@ -1110,7 +1110,7 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
                             child: Text(
                               '${selIdx + 1}',
                               style: const TextStyle(
-                                fontSize: 9,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w800,
                                 color: Color(0xFF003830),
                               ),
@@ -1135,7 +1135,7 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
               Text(
                 'Selected',
                 style: GoogleFonts.manrope(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: DT.textSecondary,
                 ),
@@ -1146,7 +1146,7 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
               Text(
                 'Paid',
                 style: GoogleFonts.manrope(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: DT.textSecondary,
                 ),
@@ -1157,7 +1157,7 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
               Text(
                 'Open',
                 style: GoogleFonts.manrope(
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w600,
                   color: DT.textSecondary,
                 ),
@@ -1172,8 +1172,8 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
   Widget _yearNavBtn(IconData icon, VoidCallback onTap) => GestureDetector(
     onTap: onTap,
     child: Container(
-      width: 32,
-      height: 32,
+      width: 44,
+      height: 44,
       decoration: BoxDecoration(
         color: DT.surfaceAlt,
         borderRadius: BorderRadius.circular(10),
@@ -1308,7 +1308,7 @@ class _AddPaymentScreenState extends ConsumerState<AddPaymentScreen> {
                           child: Text(
                             '${i + 1}',
                             style: const TextStyle(
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: FontWeight.w800,
                               color: Colors.white,
                             ),

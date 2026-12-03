@@ -64,6 +64,7 @@ dependencies:
   google_sign_in: ^7.2.0
   in_app_update: ^5.0.0
   geolocator: ^14.0.2
+  firebase_app_check: ^0.3.2+10
 
 dev_dependencies:
   flutter_test:
@@ -78,6 +79,10 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.3
   mocktail: ^0.3.0
   fake_cloud_firestore: ^3.1.0
+  integration_test:
+    sdk: flutter
+  flutter_driver:
+    sdk: flutter
 
 flutter_launcher_icons:
   android: true

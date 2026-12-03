@@ -36,6 +36,9 @@ NotificationRoute? notificationRoute(Map<String, dynamic> data) {
   final type = field('type');
   if (type == 'jdt_match') return MatchRoute(field('teamId'));
   if (type == 'member_removed') return null;
+  // An invitee cannot open the group or trip yet: Home shows the invite with
+  // Accept / Decline.
+  if (type == 'group_invite' || type == 'trip_invite') return null;
 
   final debtId = field('debtId');
   if (debtId != null) return DebtRoute(debtId);

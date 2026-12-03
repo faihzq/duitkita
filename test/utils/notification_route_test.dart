@@ -31,6 +31,14 @@ void main() {
     expect((route as MatchRoute).teamId, '140138');
   });
 
+  test('invites open Home, where Accept and Decline are', () {
+    expect(
+      notificationRoute({'type': 'group_invite', 'groupId': 'g1'}),
+      isNull,
+    );
+    expect(notificationRoute({'type': 'trip_invite', 'tripId': 't1'}), isNull);
+  });
+
   test('removal, unknown types and missing ids stay on Home', () {
     expect(
       notificationRoute({'type': 'member_removed', 'groupId': 'g1'}),

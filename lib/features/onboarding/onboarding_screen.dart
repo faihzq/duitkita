@@ -111,8 +111,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       style: TextButton.styleFrom(
                         foregroundColor: DT.textSecondary,
                         padding: const EdgeInsets.all(8),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
                         'Skip',
@@ -440,7 +438,7 @@ class _MemberCard extends StatelessWidget {
           Text(
             'this month',
             style: GoogleFonts.manrope(
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w500,
               color: DT.textTertiary,
             ),
@@ -517,7 +515,7 @@ class _CalendarArt extends StatelessWidget {
                       child: Text(
                         '3 due',
                         style: GoogleFonts.manrope(
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: DT.accentDeep,
                         ),
@@ -561,7 +559,7 @@ class _CalendarArt extends StatelessWidget {
                         child: Text(
                           '${i + 1}',
                           style: GoogleFonts.manrope(
-                            fontSize: 9,
+                            fontSize: 11,
                             fontWeight: FontWeight.w600,
                             color: fg,
                           ),
@@ -639,7 +637,7 @@ class _QrArt extends StatelessWidget {
                 Text(
                   'DuitNow QR',
                   style: GoogleFonts.manrope(
-                    fontSize: 9,
+                    fontSize: 11,
                     fontWeight: FontWeight.w500,
                     color: DT.textTertiary,
                   ),

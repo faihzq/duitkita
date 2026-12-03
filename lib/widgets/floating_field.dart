@@ -134,7 +134,7 @@ class _FloatingFieldState extends State<FloatingField> {
                             child: AnimatedDefaultTextStyle(
                               duration: const Duration(milliseconds: 150),
                               style: GoogleFonts.manrope(
-                                fontSize: active ? 10 : 14,
+                                fontSize: active ? 11 : 14,
                                 fontWeight:
                                     active ? FontWeight.w700 : FontWeight.w500,
                                 color:
@@ -156,7 +156,7 @@ class _FloatingFieldState extends State<FloatingField> {
                             Text(
                               '${widget.controller.text.length}/${widget.maxLength}',
                               style: GoogleFonts.manrope(
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 color: DT.textTertiary,
                               ),

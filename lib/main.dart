@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:duitkita/firebase_options.dart';
+import 'package:duitkita/core/firebase_emulators.dart';
+import 'package:duitkita/widgets/content_width.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:duitkita/core/auth_wrapper.dart';
 import 'package:duitkita/config/app_theme.dart';
@@ -14,6 +18,25 @@ import 'package:duitkita/features/onboarding/onboarding_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Debug builds with --dart-define=USE_EMULATORS=true only.
+  await connectFirebaseEmulators();
+
+  // App Check: attests that requests come from this genuine app, so scripts
+  // using the (public) Firebase config cannot call Firestore, Storage or
+  // Functions directly. Play Integrity in release; debug builds use the debug
+  // provider, whose token is registered in the Firebase console. Nothing is
+  // rejected until enforcement is switched on there, and a failure here must
+  // never stop the app from starting.
+  try {
+    await FirebaseAppCheck.instance.activate(
+      androidProvider:
+          kDebugMode ? AndroidProvider.debug : AndroidProvider.playIntegrity,
+      appleProvider:
+          kDebugMode ? AppleProvider.debug : AppleProvider.deviceCheck,
+    );
+  } catch (e) {
+    debugPrint('App Check could not start: $e');
+  }
 
   // Block until Firebase Auth has restored the persisted session from local
   // storage. This guarantees that FirebaseAuth.instance.currentUser is correct
@@ -52,6 +75,9 @@ class MyApp extends StatelessWidget {
       // been popped — the case the old `final messenger = ...` captures existed
       // to handle.
       navigatorKey: DkToast.navigatorKey,
+      // On tablets and other wide screens the app is a centred column, not
+      // cards stretched edge to edge.
+      builder: (context, child) => ContentWidth(child: child!),
       home: showOnboarding ? const _OnboardingEntry() : const AuthWrapper(),
     );
   }

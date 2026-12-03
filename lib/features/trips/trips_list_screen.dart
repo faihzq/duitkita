@@ -99,7 +99,7 @@ class TripsListScreen extends ConsumerWidget {
                           Text(
                             'New',
                             style: GoogleFonts.manrope(
-                              fontSize: 13.5,
+                              fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
                             ),
@@ -236,7 +236,7 @@ class TripCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.manrope(
-                            fontSize: 15.5,
+                            fontSize: 16,
                             fontWeight: FontWeight.w800,
                             color: Colors.white,
                             letterSpacing: -0.3,
@@ -248,7 +248,7 @@ class TripCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.manrope(
-                              fontSize: 11.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: Colors.white.withValues(alpha: 0.82),
                             ),
@@ -293,7 +293,7 @@ class TripCard extends StatelessWidget {
                     child: Text(
                       tripStatusLabel(trip.status),
                       style: GoogleFonts.manrope(
-                        fontSize: 10.5,
+                        fontSize: 11,
                         fontWeight: FontWeight.w800,
                         color: pillFg,
                         letterSpacing: 0.2,

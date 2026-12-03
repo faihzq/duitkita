@@ -477,7 +477,7 @@ class _MakanSpotFormScreenState extends ConsumerState<MakanSpotFormScreen> {
                                   onSubmitted: (_) => _addMenu(),
                                   cursorColor: DT.accent,
                                   style: GoogleFonts.manrope(
-                                    fontSize: 14.5,
+                                    fontSize: 15,
                                     fontWeight: FontWeight.w700,
                                     color: DT.text,
                                   ),
@@ -492,7 +492,7 @@ class _MakanSpotFormScreenState extends ConsumerState<MakanSpotFormScreen> {
                                     ),
                                     hintText: 'Nasi lemak, roti canai',
                                     hintStyle: GoogleFonts.manrope(
-                                      fontSize: 14.5,
+                                      fontSize: 15,
                                       fontWeight: FontWeight.w500,
                                       color: DT.textTertiary,
                                     ),
@@ -609,7 +609,7 @@ class _MakanSpotFormScreenState extends ConsumerState<MakanSpotFormScreen> {
                                   'Pinned at ${_pin!.lat.toStringAsFixed(5)}, '
                                   '${_pin!.lng.toStringAsFixed(5)}',
                                   style: GoogleFonts.manrope(
-                                    fontSize: 12.5,
+                                    fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                     color: DT.catMakan,
                                   ),
@@ -685,7 +685,7 @@ class _GoogleFillButton extends StatelessWidget {
                   Text(
                     title,
                     style: GoogleFonts.manrope(
-                      fontSize: 14.5,
+                      fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: DT.text,
                     ),
@@ -794,7 +794,7 @@ class _PhotoPreview extends StatelessWidget {
               ? 'Photo · Google Maps'
               : 'Photo: $credit · Google Maps',
           style: GoogleFonts.manrope(
-            fontSize: 11.5,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
             color: DT.textTertiary,
           ),

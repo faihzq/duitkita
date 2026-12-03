@@ -233,7 +233,9 @@ class _BottomNav extends StatelessWidget {
         decoration: const BoxDecoration(
           border: Border(top: BorderSide(color: DT.border)),
         ),
-        height: 60,
+        // 60 at the default font size; taller as the system font grows, so
+        // the labels are never clipped.
+        height: 38 + MediaQuery.textScalerOf(context).scale(22),
         child: Row(
           children: [
             _NavItem(
@@ -323,7 +325,7 @@ class _NavItem extends StatelessWidget {
             Text(
               label,
               style: GoogleFonts.manrope(
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: active ? FontWeight.w700 : FontWeight.w500,
                 color: active ? DT.text : DT.textTertiary,
               ),

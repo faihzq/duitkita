@@ -239,8 +239,8 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                     GestureDetector(
                       onTap: () => Navigator.of(context).pop(),
                       child: Container(
-                        width: 38,
-                        height: 38,
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(11),
@@ -453,7 +453,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                         Text(
                           'CATEGORY',
                           style: GoogleFonts.manrope(
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: DT.textSecondary,
                             letterSpacing: 0.8,
@@ -541,7 +541,7 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                         Text(
                           'RECEIPT',
                           style: GoogleFonts.manrope(
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                             color: DT.textSecondary,
                             letterSpacing: 0.8,
@@ -687,8 +687,8 @@ class _AddExpenseScreenState extends ConsumerState<AddExpenseScreen> {
                                   onTap: _removeReceipt,
                                   child: Container(
                                     margin: const EdgeInsets.only(right: 12),
-                                    width: 32,
-                                    height: 32,
+                                    width: 44,
+                                    height: 44,
                                     decoration: BoxDecoration(
                                       color: DT.surfaceAlt,
                                       borderRadius: BorderRadius.circular(8),

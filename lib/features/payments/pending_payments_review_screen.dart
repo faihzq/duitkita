@@ -375,13 +375,16 @@ class _PendingPaymentsReviewScreenState
                             ),
                           ),
                         ),
-                        const Spacer(),
-                        Text(
-                          '${_selectedIds.length}/${payments.length} selected',
-                          style: GoogleFonts.manrope(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white.withValues(alpha: 0.85),
+                        const SizedBox(width: DS.sm),
+                        Expanded(
+                          child: Text(
+                            '${_selectedIds.length}/${payments.length} selected',
+                            textAlign: TextAlign.end,
+                            style: GoogleFonts.manrope(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white.withValues(alpha: 0.85),
+                            ),
                           ),
                         ),
                       ],
@@ -861,7 +864,7 @@ class _PendingPaymentsReviewScreenState
                                     'No receipt uploaded for this payment',
                                     style: GoogleFonts.manrope(
                                       fontSize: 13,
-                                      color: DT.warning,
+                                      color: DT.warningText,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -1192,7 +1195,12 @@ class _PaymentCard extends StatelessWidget {
                     onTap: onToggle,
                     behavior: HitTestBehavior.opaque,
                     child: Padding(
-                      padding: const EdgeInsets.only(right: DS.md),
+                      // 26 box + 9 above and below: a 44dp-tall tap area.
+                      padding: const EdgeInsets.only(
+                        right: DS.md,
+                        top: 9,
+                        bottom: 9,
+                      ),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 180),
                         width: 26,
@@ -1275,13 +1283,21 @@ class _PaymentCard extends StatelessWidget {
                     ),
                   ),
 
-                  // Amount
-                  Text(
-                    'RM${payment.amount.toStringAsFixed(2)}',
-                    style: GoogleFonts.manrope(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: DT.text,
+                  // Amount — shrinks rather than pushing the row off the
+                  // card at the largest font sizes; never cut off.
+                  const SizedBox(width: DS.sm),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'RM${payment.amount.toStringAsFixed(2)}',
+                        maxLines: 1,
+                        style: GoogleFonts.manrope(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: DT.text,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -1516,7 +1532,7 @@ class _ExpenseCard extends StatelessWidget {
                       style: GoogleFonts.manrope(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: DT.warning,
+                        color: DT.warningText,
                       ),
                     ),
                   ),

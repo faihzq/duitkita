@@ -259,7 +259,7 @@ class _DeleteAccountSheetState extends ConsumerState<_DeleteAccountSheet> {
                       child: Text(
                         _error!,
                         style: GoogleFonts.manrope(
-                          fontSize: 12.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: DT.danger,
                         ),
@@ -388,7 +388,7 @@ class _Bullets extends StatelessWidget {
                   child: Text(
                     item,
                     style: GoogleFonts.manrope(
-                      fontSize: 12.5,
+                      fontSize: 13,
                       height: 1.45,
                       color: DT.text,
                     ),

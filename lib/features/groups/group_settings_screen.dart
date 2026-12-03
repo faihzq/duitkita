@@ -2099,8 +2099,8 @@ class _MemberTile extends ConsumerWidget {
                     ? GestureDetector(
                       onTap: onDemote,
                       child: Container(
-                        width: 34,
-                        height: 34,
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
                           color: DT.dangerSoft,
                           borderRadius: BorderRadius.circular(9),
@@ -2131,8 +2131,8 @@ class _MemberTile extends ConsumerWidget {
                 : GestureDetector(
                   onTap: onPromote,
                   child: Container(
-                    width: 34,
-                    height: 34,
+                    width: 44,
+                    height: 44,
                     decoration: BoxDecoration(
                       color: DT.primarySoft,
                       borderRadius: BorderRadius.circular(9),
@@ -2165,7 +2165,7 @@ class _Pill extends StatelessWidget {
     child: Text(
       label,
       style: GoogleFonts.manrope(
-        fontSize: 10,
+        fontSize: 11,
         fontWeight: FontWeight.w700,
         color: fg,
       ),
@@ -2347,7 +2347,6 @@ class _ToggleRow extends StatelessWidget {
             onChanged: onChanged,
             activeThumbColor: DT.success,
             activeTrackColor: DT.successSoft,
-            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
         ),
       ],

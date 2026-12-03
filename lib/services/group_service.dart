@@ -2,9 +2,13 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:duitkita/models/group_model.dart';
 import 'package:duitkita/models/group_member.dart';
+import 'package:duitkita/models/pending_invite.dart';
 
 class GroupService {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  GroupService({FirebaseFirestore? firestore})
+    : _firestore = firestore ?? FirebaseFirestore.instance;
+
+  final FirebaseFirestore _firestore;
 
   CollectionReference get _groups => _firestore.collection('groups');
 
@@ -122,46 +126,88 @@ class GroupService {
         );
   }
 
-  // Add member to group
-  Future<void> addMemberToGroup({
+  // ── Invitations ─────────────────────────────────────────────────────────
+  //
+  // Nobody is added to a group: an admin invites them, and they join by
+  // accepting (or decline). firestore.rules enforces this — an admin cannot
+  // write anyone into memberIds, only the invitee can move themselves there.
+
+  /// Invites [invite.userId]. Throws when they are already a member.
+  Future<void> inviteMember({
+    required String groupId,
+    required PendingInvite invite,
+  }) async {
+    final group = await _groups.doc(groupId).get();
+    final memberIds = List<String>.from(
+      (group.data() as Map<String, dynamic>?)?['memberIds'] ?? const [],
+    );
+    if (memberIds.contains(invite.userId)) {
+      throw Exception('They are already a member of this group');
+    }
+    await _groups.doc(groupId).update({
+      'invitedIds': FieldValue.arrayUnion([invite.userId]),
+      'invites.${invite.userId}': invite.toMap(),
+      'updatedAt': DateTime.now(),
+    });
+  }
+
+  /// Withdraws a pending invite (admin), or declines one (the invitee).
+  Future<void> removeInvite({
+    required String groupId,
+    required String userId,
+  }) async {
+    await _groups.doc(groupId).update({
+      'invitedIds': FieldValue.arrayRemove([userId]),
+      'invites.$userId': FieldValue.delete(),
+      'updatedAt': DateTime.now(),
+    });
+  }
+
+  /// The invitee joins: their own member row and the move from invitedIds to
+  /// memberIds land together, so nobody is ever half-joined.
+  Future<void> acceptInvite({
     required String groupId,
     required String userId,
     required String userName,
-    required String? userEmail,
+    String? userEmail,
   }) async {
-    try {
-      final groupDoc = _groups.doc(groupId);
-      final memberDoc = groupDoc.collection('members').doc(userId);
+    final groupDoc = _groups.doc(groupId);
+    final batch = _firestore.batch();
+    batch.set(groupDoc.collection('members').doc(userId), {
+      'userId': userId,
+      'userName': userName,
+      'userEmail': userEmail,
+      'isAdmin': false,
+      'joinedAt': DateTime.now(),
+      'totalPaid': 0.0,
+      'paymentCount': 0,
+    });
+    batch.update(groupDoc, {
+      'memberIds': FieldValue.arrayUnion([userId]),
+      'memberCount': FieldValue.increment(1),
+      'invitedIds': FieldValue.arrayRemove([userId]),
+      'invites.$userId': FieldValue.delete(),
+      'updatedAt': DateTime.now(),
+    });
+    await batch.commit();
+  }
 
-      // Check if member already exists
-      final memberSnapshot = await memberDoc.get();
-      if (memberSnapshot.exists) {
-        throw Exception('User is already a member of this group');
-      }
-
-      // Member doc and the group's member list change together, so a failure
-      // can't leave someone half-added (a member row nobody can see, or an id
-      // in memberIds with no member row). Both rules read only the state
-      // before the batch, so batching them is allowed.
-      final batch = _firestore.batch();
-      batch.set(memberDoc, {
-        'userId': userId,
-        'userName': userName,
-        'userEmail': userEmail,
-        'isAdmin': false,
-        'joinedAt': DateTime.now(),
-        'totalPaid': 0.0,
-        'paymentCount': 0,
-      });
-      batch.update(groupDoc, {
-        'memberIds': FieldValue.arrayUnion([userId]),
-        'memberCount': FieldValue.increment(1),
-        'updatedAt': DateTime.now(),
-      });
-      await batch.commit();
-    } catch (e) {
-      throw Exception('Failed to add member: $e');
-    }
+  /// Groups [userId] has been invited to and not yet answered.
+  Stream<List<GroupModel>> groupInvitesStream(String userId) {
+    return _groups
+        .where('invitedIds', arrayContains: userId)
+        .snapshots()
+        .map(
+          (snapshot) =>
+              snapshot.docs
+                  .map(
+                    (doc) => GroupModel.fromMap(
+                      doc.data() as Map<String, dynamic>,
+                      doc.id,
+                    ),
+                  )
+                  .toList(),
+        );
   }
 
   // Remove member from group
@@ -410,6 +456,12 @@ final userGroupsStreamProvider =
     StreamProvider.family<List<GroupModel>, String>((ref, userId) {
       final groupService = ref.watch(groupServiceProvider);
       return groupService.getUserGroupsStream(userId);
+    });
+
+/// Groups the user has been invited to and not yet answered.
+final groupInvitesStreamProvider =
+    StreamProvider.family<List<GroupModel>, String>((ref, userId) {
+      return ref.watch(groupServiceProvider).groupInvitesStream(userId);
     });
 
 // Stream provider for single group

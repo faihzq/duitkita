@@ -36,8 +36,9 @@ void main() {
       testApp(
         TripFormScreen(editing: editing),
         extraOverrides: [
-          tripStopsStreamProvider(trip.id)
-              .overrideWith((ref) => Stream.value(const <ItineraryStop>[])),
+          tripStopsStreamProvider(
+            trip.id,
+          ).overrideWith((ref) => Stream.value(const <ItineraryStop>[])),
         ],
       ),
     );
@@ -72,23 +73,25 @@ void main() {
       expect(find.text('Along'), findsOneWidget);
     });
 
-    testScreen('marks the creator as organiser and gives them no remove button',
-        (tester) async {
+    testScreen(
+      'marks the creator as organiser and gives them no remove button',
+      (tester) async {
+        await pump(tester, editing: trip);
+        await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Organiser'), findsOneWidget);
+        // Only the non-organiser row carries a close button.
+        expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+      },
+    );
+
+    testScreen('removing a traveller drops them from the list', (tester) async {
       await pump(tester, editing: trip);
       await tester.drag(find.byType(ListView).first, const Offset(0, -400));
       await tester.pumpAndSettle();
 
-      expect(find.text('Organiser'), findsOneWidget);
-      // Only the non-organiser row carries a close button.
-      expect(find.byIcon(Icons.close_rounded), findsOneWidget);
-    });
-
-    testScreen('removing a traveller drops them from the list',
-        (tester) async {
-      await pump(tester, editing: trip);
-      await tester.drag(find.byType(ListView).first, const Offset(0, -400));
-      await tester.pumpAndSettle();
-
+      await scrollIntoView(tester, find.byIcon(Icons.close_rounded));
       await tester.tap(find.byIcon(Icons.close_rounded));
       await tester.pumpAndSettle();
 
@@ -106,8 +109,9 @@ void main() {
       expect(find.text('Pick a date'), findsNWidgets(2));
     });
 
-    testScreen('hides the traveller list until someone is added',
-        (tester) async {
+    testScreen('hides the traveller list until someone is added', (
+      tester,
+    ) async {
       await pump(tester);
 
       // Only the signed-in user is seeded, so there is nobody to remove.

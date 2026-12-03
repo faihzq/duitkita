@@ -52,10 +52,7 @@ class StopDetailScreen extends ConsumerWidget {
             ),
             content: Text(
               '“${stop.title}” will be removed from the itinerary.',
-              style: GoogleFonts.manrope(
-                fontSize: 13.5,
-                color: DT.textSecondary,
-              ),
+              style: GoogleFonts.manrope(fontSize: 14, color: DT.textSecondary),
             ),
             actions: [
               TextButton(
@@ -251,7 +248,7 @@ class StopDetailScreen extends ConsumerWidget {
                                     child: Text(
                                       stopTypeLabel(s.type),
                                       style: GoogleFonts.manrope(
-                                        fontSize: 11.5,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w800,
                                         color: Colors.white,
                                       ),
@@ -271,7 +268,7 @@ class StopDetailScreen extends ConsumerWidget {
                                       Text(
                                         s.time,
                                         style: GoogleFonts.manrope(
-                                          fontSize: 12.5,
+                                          fontSize: 13,
                                           fontWeight: FontWeight.w700,
                                           color: Colors.white.withValues(
                                             alpha: 0.85,
@@ -382,7 +379,7 @@ class StopDetailScreen extends ConsumerWidget {
                       ? about
                       : _fallbackAbout(s.type),
                   style: GoogleFonts.manrope(
-                    fontSize: 14.5,
+                    fontSize: 15,
                     height: 1.55,
                     fontWeight: FontWeight.w500,
                     color: DT.text,
@@ -562,7 +559,7 @@ class _AttachmentTileState extends ConsumerState<_AttachmentTile> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.manrope(
-                      fontSize: 13.5,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: DT.text,
                       letterSpacing: -0.2,
@@ -575,7 +572,7 @@ class _AttachmentTileState extends ConsumerState<_AttachmentTile> {
                         Text(
                           a.sizeLabel,
                           style: GoogleFonts.manrope(
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: DT.textSecondary,
                           ),
@@ -585,7 +582,7 @@ class _AttachmentTileState extends ConsumerState<_AttachmentTile> {
                           Text(
                             ' · ',
                             style: GoogleFonts.manrope(
-                              fontSize: 11.5,
+                              fontSize: 12,
                               color: DT.textTertiary,
                             ),
                           ),
@@ -598,7 +595,7 @@ class _AttachmentTileState extends ConsumerState<_AttachmentTile> {
                         Text(
                           'Available offline',
                           style: GoogleFonts.manrope(
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                             color: DT.accentDeep,
                           ),
@@ -729,7 +726,7 @@ class _MapPreview extends StatelessWidget {
                 child: Text(
                   'Approx. location · tap below to open',
                   style: GoogleFonts.manrope(
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: FontWeight.w700,
                     color: DT.textSecondary,
                   ),

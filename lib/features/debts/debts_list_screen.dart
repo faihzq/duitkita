@@ -48,8 +48,8 @@ class _DebtsListScreenState extends ConsumerState<DebtsListScreen> {
                       GestureDetector(
                         onTap: widget.onBack,
                         child: Container(
-                          width: 38,
-                          height: 38,
+                          width: 44,
+                          height: 44,
                           decoration: BoxDecoration(
                             color: DT.surface,
                             borderRadius: BorderRadius.circular(11),
@@ -480,21 +480,22 @@ class _DebtCard extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
+                      // Wrap: with a large font the pill moves under the
+                      // title instead of pushing it off the card.
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Flexible(
-                            child: Text(
-                              debt.title,
-                              style: GoogleFonts.manrope(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: muted ? DT.textTertiary : DT.text,
-                                letterSpacing: -0.2,
-                              ),
-                              overflow: TextOverflow.ellipsis,
+                          Text(
+                            debt.title,
+                            style: GoogleFonts.manrope(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: muted ? DT.textTertiary : DT.text,
+                              letterSpacing: -0.2,
                             ),
                           ),
-                          const SizedBox(width: 6),
                           _TypePill(
                             label: typeLabel,
                             isDebt: debt.isDebt,
@@ -541,26 +542,32 @@ class _DebtCard extends ConsumerWidget {
               const SizedBox(height: 12),
               Column(
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'RM${_DebtCard._fmt(debt.totalPaid)} paid',
-                        style: GoogleFonts.manrope(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: DT.textSecondary,
+                  // Full-width Wrap: side by side when they fit, stacked
+                  // with a large font.
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      runSpacing: 2,
+                      children: [
+                        Text(
+                          'RM${_DebtCard._fmt(debt.totalPaid)} paid',
+                          style: GoogleFonts.manrope(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: DT.textSecondary,
+                          ),
                         ),
-                      ),
-                      Text(
-                        'RM${_DebtCard._fmt(debt.remainingBalance)} left · ${debt.monthsRemaining}mo',
-                        style: GoogleFonts.manrope(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: DT.textTertiary,
+                        Text(
+                          'RM${_DebtCard._fmt(debt.remainingBalance)} left · ${debt.monthsRemaining}mo',
+                          style: GoogleFonts.manrope(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: DT.textTertiary,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 5),
                   ClipRRect(
@@ -694,12 +701,16 @@ class _EmptyState extends StatelessWidget {
                 children: [
                   const Icon(Icons.add_rounded, size: 16, color: Colors.white),
                   const SizedBox(width: 8),
-                  Text(
-                    'Add your first one',
-                    style: GoogleFonts.manrope(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                  // Wraps rather than overflowing on a narrow phone.
+                  Flexible(
+                    child: Text(
+                      'Add your first one',
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.manrope(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ],
@@ -721,7 +732,7 @@ class _EmptyState extends StatelessWidget {
                 Text(
                   'HOW IT WORKS',
                   style: GoogleFonts.manrope(
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: DT.textSecondary,
                     letterSpacing: 0.8,
@@ -749,7 +760,7 @@ class _EmptyState extends StatelessWidget {
                             child: Text(
                               '${e.key + 1}',
                               style: GoogleFonts.manrope(
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w800,
                                 color: DT.accentDeep,
                               ),
@@ -812,7 +823,7 @@ class _SumCell extends StatelessWidget {
           Text(
             label,
             style: GoogleFonts.manrope(
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
               color: light ? Colors.white70 : DT.textSecondary,
               letterSpacing: 0.2,
@@ -853,7 +864,7 @@ class _TypePill extends StatelessWidget {
       child: Text(
         label,
         style: GoogleFonts.manrope(
-          fontSize: 10,
+          fontSize: 11,
           fontWeight: FontWeight.w700,
           color: fg,
         ),
@@ -897,7 +908,7 @@ class _PaidBadge extends StatelessWidget {
           Text(
             label,
             style: GoogleFonts.manrope(
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               color: fg,
             ),

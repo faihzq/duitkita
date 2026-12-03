@@ -8,10 +8,21 @@ abstract class DT {
   static const border = Color(0xFFE6EAF0);
   static const borderStrong = Color(0xFFD1D7E0);
 
+  // Type scale (fontSize, whole numbers only — test/style/type_scale_test.dart
+  // enforces both rules):
+  //   11       captions, badges, chart ticks — the minimum
+  //   12 · 13  labels, secondary lines
+  //   14 · 15  body text, inputs, buttons
+  //   16–18    card and row titles
+  //   20–28    screen titles, headline amounts
+  //   30+      hero figures
+
   // Text
   static const text = Color(0xFF0B1F3A);
   static const textSecondary = Color(0xFF5B6B82);
-  static const textTertiary = Color(0xFF8B97AA);
+  // 4.8:1 on white — readable at the small sizes it is used for. (Was
+  // #8B97AA, 3:1, below the 4.5:1 WCAG AA minimum for small text.)
+  static const textTertiary = Color(0xFF647388);
 
   // Brand
   static const primary = Color(0xFF0B1F3A);
@@ -21,11 +32,16 @@ abstract class DT {
   static const accentDeep = Color(0xFF008C7A);
 
   // Status
-  static const success = Color(0xFF10B981);
+  // Status colours meet 3:1 (icons, shapes, fills). Text in a status colour
+  // uses the *Text variant, which meets 4.5:1 on white and on the soft tint.
+  static const success = Color(0xFF059669);
+  static const successText = Color(0xFF047857);
   static const successSoft = Color(0xFFE5F7EF);
   static const warning = Color(0xFFF59E0B);
+  static const warningText = Color(0xFFB45309);
   static const warningSoft = Color(0xFFFEF3DC);
-  static const danger = Color(0xFFEF4444);
+  // 4.8:1 on white, so red error text is readable too.
+  static const danger = Color(0xFFDC2626);
   static const dangerSoft = Color(0xFFFDECEC);
   static const info = Color(0xFF2A6FDB);
   static const infoSoft = Color(0xFFDDE8F8);

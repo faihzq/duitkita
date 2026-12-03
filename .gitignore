@@ -84,3 +84,6 @@ secrets.json
 
 # Rules emulator tests
 rules_tests/node_modules/
+
+# Functions emulator secrets (placeholder values for local testing)
+functions/.secret.local

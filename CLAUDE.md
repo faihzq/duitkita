@@ -28,6 +28,14 @@ flutter test test/widget_test.dart  # single file
 
 # Security rules tests (Firestore + Storage emulators; needs Java + firebase CLI)
 cd rules_tests && npm install && npm run emulate
+
+# End-to-end on the Android emulator against the local Firebase emulators
+# (never the real project; USE_EMULATORS is ignored in release builds).
+# Screenshots land in build/screenshots/.
+firebase emulators:start --only auth,firestore,functions,storage --project duitkita-8451b
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/invite_flow_test.dart --dart-define=USE_EMULATORS=true -d emulator-5554
+# Or play with the app by hand against the emulators:
+flutter run --dart-define=USE_EMULATORS=true -d emulator-5554
 ```
 
 ## Architecture
@@ -71,6 +79,8 @@ public_profiles/{userId}    ← name/username/photo, mirrored by the
 ```
 
 `ProfileService.getUserProfile(uid)` reads `users` for the signed-in user and `public_profiles` for anyone else, so other people's email and phone are never available on the client. Email lookup goes through the `findUserByEmail` callable.
+
+Membership is by invitation: nobody is written into a group's `memberIds` or a trip's `travellerIds` by someone else. Admins / organisers add the uid to `invitedIds` with details in `invites.{uid}` (`PendingInvite`); the invitee accepts on Home (`PendingInvitesCard`), which moves them in — for groups together with their own non-admin member row — or declines. `firestore.rules` enforces it; only the creator can change `createdBy`, and only to an existing member.
 
 Payment status flow: `pending` → `confirmed` / `rejected`.
 

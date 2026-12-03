@@ -71,8 +71,8 @@ class DebtDetailScreen extends ConsumerWidget {
                               GestureDetector(
                                 onTap: () => Navigator.of(context).pop(),
                                 child: Container(
-                                  width: 36,
-                                  height: 36,
+                                  width: 44,
+                                  height: 44,
                                   decoration: BoxDecoration(
                                     color: Colors.white.withValues(alpha: 0.12),
                                     borderRadius: BorderRadius.circular(10),
@@ -1332,8 +1332,8 @@ class _PaymentTile extends StatelessWidget {
                   GestureDetector(
                     onTap: onDelete,
                     child: Container(
-                      width: 32,
-                      height: 32,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
                         color: DT.dangerSoft,
                         borderRadius: BorderRadius.circular(8),

@@ -875,7 +875,8 @@ class _PendingExpensesReviewScreenState
                 onTap: () => _toggleSelection(expense.id),
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
-                  padding: const EdgeInsets.only(right: 14),
+                  // 28 box + 8 above and below: a 44dp-tall tap area.
+                  padding: const EdgeInsets.only(right: 14, top: 8, bottom: 8),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     width: 28,

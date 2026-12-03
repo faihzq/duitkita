@@ -408,7 +408,7 @@ class TrustCard extends StatelessWidget {
             child: Text(
               'Your data is encrypted and stored in Malaysia. We never share it with third parties.',
               style: GoogleFonts.manrope(
-                fontSize: 11.5,
+                fontSize: 12,
                 height: 1.4,
                 fontWeight: FontWeight.w500,
                 color: DT.textSecondary,

@@ -93,10 +93,7 @@ class _ImportSheetState extends State<_ImportSheet> {
             const SizedBox(height: 4),
             Text(
               'Search the place name, or paste its Google Maps link.',
-              style: GoogleFonts.manrope(
-                fontSize: 12.5,
-                color: DT.textSecondary,
-              ),
+              style: GoogleFonts.manrope(fontSize: 13, color: DT.textSecondary),
             ),
             const SizedBox(height: 12),
             Row(
@@ -111,7 +108,7 @@ class _ImportSheetState extends State<_ImportSheet> {
                       onSubmitted: (_) => _search(),
                       cursorColor: DT.accent,
                       style: GoogleFonts.manrope(
-                        fontSize: 14.5,
+                        fontSize: 15,
                         fontWeight: FontWeight.w700,
                         color: DT.text,
                       ),
@@ -126,7 +123,7 @@ class _ImportSheetState extends State<_ImportSheet> {
                         ),
                         hintText: 'Roti canai Muar',
                         hintStyle: GoogleFonts.manrope(
-                          fontSize: 14.5,
+                          fontSize: 15,
                           fontWeight: FontWeight.w500,
                           color: DT.textTertiary,
                         ),
@@ -200,7 +197,7 @@ class _Result extends StatelessWidget {
             Text(
               place.name,
               style: GoogleFonts.manrope(
-                fontSize: 14.5,
+                fontSize: 15,
                 fontWeight: FontWeight.w800,
                 color: DT.text,
               ),
@@ -245,7 +242,7 @@ class _Note extends StatelessWidget {
         text,
         textAlign: TextAlign.center,
         style: GoogleFonts.manrope(
-          fontSize: 13.5,
+          fontSize: 14,
           fontWeight: FontWeight.w600,
           color: color,
         ),

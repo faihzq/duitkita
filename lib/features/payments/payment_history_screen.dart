@@ -972,7 +972,6 @@ class _PaymentHistoryScreenState extends ConsumerState<PaymentHistoryScreen> {
                         ),
                         onPressed: () => Navigator.of(ctx).pop(),
                         padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(),
                       ),
                     ],
                   ),
@@ -1363,12 +1362,18 @@ class _FilterChip extends StatelessWidget {
               ),
             ),
             if (onClear != null)
-              GestureDetector(
-                onTap: onClear,
-                child: const Icon(
+              IconButton(
+                onPressed: onClear,
+                tooltip: 'Clear search',
+                icon: const Icon(
                   Icons.close_rounded,
-                  size: 16,
+                  size: 18,
                   color: DT.textTertiary,
+                ),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints.tightFor(
+                  width: 44,
+                  height: 44,
                 ),
               ),
           ],

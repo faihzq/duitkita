@@ -8,6 +8,7 @@ import 'package:duitkita/config/design_tokens.dart';
 import 'package:duitkita/config/app_theme.dart';
 import 'package:duitkita/controllers/auth_controller.dart';
 import 'package:duitkita/models/debt_model.dart';
+import 'package:duitkita/features/home/invites_card.dart';
 import 'package:duitkita/services/profile_service.dart';
 import 'package:duitkita/services/group_service.dart';
 import 'package:duitkita/services/payment_service.dart';
@@ -142,6 +143,13 @@ class HomeScreen extends ConsumerWidget {
                         _NotificationBell(userId: user.uid),
                       ],
                     ),
+                  ),
+
+                  // ── Invitations (groups and trips) ──────────────
+                  // First, because nothing else happens until they answer.
+                  PendingInvitesCard(
+                    userId: user.uid,
+                    padding: const EdgeInsets.fromLTRB(DS.xl, 14, DS.xl, 0),
                   ),
 
                   // ── Hero balance card ────────────────────────────
@@ -935,7 +943,7 @@ class _HeroCard extends StatelessWidget {
                             Text(
                               '$pct%',
                               style: GoogleFonts.manrope(
-                                fontSize: 27,
+                                fontSize: 28,
                                 fontWeight: FontWeight.w800,
                                 color: Colors.white,
                                 letterSpacing: -0.8,
@@ -946,7 +954,7 @@ class _HeroCard extends StatelessWidget {
                             Text(
                               'CLEARED',
                               style: GoogleFonts.manrope(
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white.withValues(alpha: 0.6),
                                 letterSpacing: 0.4,
@@ -967,7 +975,7 @@ class _HeroCard extends StatelessWidget {
                             child: Text(
                               'RM ${_fmt(remaining, decimals: 0)}',
                               style: GoogleFonts.manrope(
-                                fontSize: 37,
+                                fontSize: 36,
                                 fontWeight: FontWeight.w800,
                                 color: Colors.white,
                                 letterSpacing: -1.4,
@@ -979,7 +987,7 @@ class _HeroCard extends StatelessWidget {
                           Text.rich(
                             TextSpan(
                               style: GoogleFonts.manrope(
-                                fontSize: 12.5,
+                                fontSize: 13,
                                 height: 1.55,
                                 color: Colors.white.withValues(alpha: 0.78),
                               ),
@@ -992,7 +1000,7 @@ class _HeroCard extends StatelessWidget {
                                   text:
                                       'RM ${_fmt(paidThisMonth, decimals: 0)} paid',
                                   style: GoogleFonts.manrope(
-                                    fontSize: 12.5,
+                                    fontSize: 13,
                                     fontWeight: FontWeight.w700,
                                     color: DT.accent,
                                   ),
@@ -1143,15 +1151,20 @@ class _HeroChip extends StatelessWidget {
           children: [
             Icon(action.icon, size: 19, color: Colors.white),
             const SizedBox(height: 6),
-            Text(
-              action.label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.manrope(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w600,
-                color: Colors.white.withValues(alpha: 0.92),
-                letterSpacing: -0.1,
+            // Shrinks to fit rather than cutting off ("Insig…") at the
+            // largest system font: the label is the only way to tell the
+            // buttons apart.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                action.label,
+                maxLines: 1,
+                style: GoogleFonts.manrope(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white.withValues(alpha: 0.92),
+                  letterSpacing: -0.1,
+                ),
               ),
             ),
           ],
@@ -1388,9 +1401,9 @@ Widget _upNextCountPill(int count) => Container(
       Text(
         '$count to pay',
         style: GoogleFonts.manrope(
-          fontSize: 11.5,
+          fontSize: 12,
           fontWeight: FontWeight.w700,
-          color: DT.warning,
+          color: DT.warningText,
         ),
       ),
     ],
@@ -1506,9 +1519,9 @@ class _UpNextCard extends StatelessWidget {
                           child: Text(
                             'DUE SOON',
                             style: GoogleFonts.manrope(
-                              fontSize: 9,
+                              fontSize: 11,
                               fontWeight: FontWeight.w800,
-                              color: DT.warning,
+                              color: DT.warningText,
                               letterSpacing: 0.3,
                             ),
                           ),
@@ -1911,7 +1924,7 @@ class _AdminPendingSection extends ConsumerWidget {
                         style: GoogleFonts.manrope(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
-                          color: DT.warning,
+                          color: DT.warningText,
                         ),
                       ),
                     ),

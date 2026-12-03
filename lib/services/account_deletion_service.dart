@@ -102,6 +102,7 @@ class AccountDeletionService {
 
     await _leaveGroups(uid);
     await _handOverOrDeleteTrips(uid);
+    await _declineInvites(uid);
     await _deletePersonalDebts(uid);
     await _deletePersonalMakanSpots(uid);
     await _deleteProfileAndHandle(uid);
@@ -121,6 +122,31 @@ class AccountDeletionService {
       await GoogleSignIn.instance.signOut();
     } catch (_) {
       /* Not signed in with Google, or already cleared. */
+    }
+  }
+
+  // ── Invites ───────────────────────────────────────────────────────────────
+
+  /// Declines every invite still waiting, so no group or trip keeps showing
+  /// an invite to an account that no longer exists.
+  Future<void> _declineInvites(String uid) async {
+    for (final collection in ['groups', 'trips']) {
+      try {
+        final invited =
+            await _db
+                .collection(collection)
+                .where('invitedIds', arrayContains: uid)
+                .get();
+        for (final doc in invited.docs) {
+          await doc.reference.update({
+            'invitedIds': FieldValue.arrayRemove([uid]),
+            'invites.$uid': FieldValue.delete(),
+            'updatedAt': DateTime.now(),
+          });
+        }
+      } catch (e) {
+        debugPrint('Could not decline $collection invites: $e');
+      }
     }
   }
 

@@ -371,7 +371,7 @@ class _DkToastHostState extends State<_DkToastHost>
                           Text(
                             e.title,
                             style: const TextStyle(
-                              fontSize: 14.5,
+                              fontSize: 15,
                               fontWeight: FontWeight.w700,
                               height: 1.3,
                               letterSpacing: -0.2,
@@ -383,7 +383,7 @@ class _DkToastHostState extends State<_DkToastHost>
                             Text(
                               e.message!,
                               style: const TextStyle(
-                                fontSize: 12.5,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w500,
                                 height: 1.4,
                                 color: DT.textSecondary,
@@ -451,7 +451,7 @@ class _ActionButton extends StatelessWidget {
         child: Text(
           label,
           style: const TextStyle(
-            fontSize: 13.5,
+            fontSize: 14,
             fontWeight: FontWeight.w700,
             color: DT.accentDeep,
           ),

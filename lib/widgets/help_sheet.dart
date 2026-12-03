@@ -101,8 +101,8 @@ class HelpSheet extends StatelessWidget {
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
                       child: Container(
-                        width: 36,
-                        height: 36,
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
                           color: DT.surface,
                           borderRadius: BorderRadius.circular(10),
@@ -192,7 +192,7 @@ class HelpSheet extends StatelessWidget {
                                         child: Text(
                                           '${e.key + 1}',
                                           style: GoogleFonts.manrope(
-                                            fontSize: 10,
+                                            fontSize: 11,
                                             fontWeight: FontWeight.w800,
                                             color: s.iconColor,
                                           ),

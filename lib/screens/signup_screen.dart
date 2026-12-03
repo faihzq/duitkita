@@ -167,7 +167,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                     : "Pick a strong password. We'll verify your identity right after.",
             leading: IconButton(
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
               icon: const Icon(
                 Icons.arrow_back_rounded,
                 color: Colors.white,
@@ -263,7 +262,6 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                           style: TextButton.styleFrom(
                             foregroundColor: DT.text,
                             padding: const EdgeInsets.symmetric(horizontal: 6),
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
                           child: Text(
                             'Sign in',

@@ -405,9 +405,10 @@ class _AddStopScreenState extends ConsumerState<AddStopScreen> {
                     label: 'Day',
                     child: SizedBox(
                       // A sideways list needs a fixed height, so it follows
-                      // the system font size: 18 of padding plus two lines
-                      // of text. 56 at the default size.
-                      height: 22 + MediaQuery.textScalerOf(context).scale(34),
+                      // the system font size: 18 of padding and a 1px gap,
+                      // plus the two lines (14 and 11 at ~1.4 line height,
+                      // ~35), with room to spare. 57 at the default size.
+                      height: 20 + MediaQuery.textScalerOf(context).scale(37),
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: widget.trip.dayCount,
@@ -437,7 +438,7 @@ class _AddStopScreenState extends ConsumerState<AddStopScreen> {
                                   Text(
                                     '${date.day}',
                                     style: GoogleFonts.manrope(
-                                      fontSize: 13.5,
+                                      fontSize: 14,
                                       fontWeight: FontWeight.w800,
                                       color: active ? Colors.white : DT.text,
                                     ),
@@ -446,7 +447,7 @@ class _AddStopScreenState extends ConsumerState<AddStopScreen> {
                                   Text(
                                     tripWeekdays[date.weekday - 1],
                                     style: GoogleFonts.manrope(
-                                      fontSize: 10,
+                                      fontSize: 11,
                                       fontWeight: FontWeight.w600,
                                       color:
                                           active
@@ -715,7 +716,7 @@ class _AddStopScreenState extends ConsumerState<AddStopScreen> {
                                       'Attach a ticket',
                                       textAlign: TextAlign.center,
                                       style: GoogleFonts.manrope(
-                                        fontSize: 13.5,
+                                        fontSize: 14,
                                         fontWeight: FontWeight.w700,
                                         color: DT.textSecondary,
                                       ),
@@ -1011,7 +1012,7 @@ class _AutoFillLegButton extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.manrope(
-                  fontSize: 13.5,
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: on ? Colors.white : DT.textTertiary,
                 ),
@@ -1084,7 +1085,7 @@ class _LegLookupButton extends StatelessWidget {
                             'for traffic, then type the time and distance below'
                         : 'Then you can measure the drive from “$from”',
                     style: GoogleFonts.manrope(
-                      fontSize: 11.5,
+                      fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: fg.withValues(alpha: 0.8),
                       height: 1.35,
@@ -1120,7 +1121,7 @@ class _NumberField extends StatelessWidget {
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       cursorColor: DT.accent,
       style: GoogleFonts.manrope(
-        fontSize: 14.5,
+        fontSize: 15,
         fontWeight: FontWeight.w700,
         color: DT.text,
         letterSpacing: -0.2,
@@ -1136,7 +1137,7 @@ class _NumberField extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(vertical: 11),
         hintText: placeholder,
         hintStyle: GoogleFonts.manrope(
-          fontSize: 14.5,
+          fontSize: 15,
           fontWeight: FontWeight.w500,
           color: DT.textTertiary,
         ),

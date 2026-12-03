@@ -404,7 +404,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.manrope(
-                                        fontSize: 21,
+                                        fontSize: 22,
                                         fontWeight: FontWeight.w800,
                                         color: DT.text,
                                         letterSpacing: -0.5,
@@ -520,7 +520,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                                       child: Text(
                                         'No monthly collection — expenses & loans still tracked.',
                                         style: GoogleFonts.manrope(
-                                          fontSize: 11.5,
+                                          fontSize: 12,
                                           color: DT.textSecondary,
                                         ),
                                       ),
@@ -570,7 +570,7 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                                         style: GoogleFonts.manrope(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
-                                          color: DT.success,
+                                          color: DT.successText,
                                         ),
                                       ),
                                   ],
@@ -818,8 +818,8 @@ class _GroupDetailScreenState extends ConsumerState<GroupDetailScreen> {
                       GestureDetector(
                         onTap: () => Navigator.pop(sheetCtx),
                         child: Container(
-                          width: 36,
-                          height: 36,
+                          width: 44,
+                          height: 44,
                           decoration: BoxDecoration(
                             color: DT.surfaceAlt,
                             borderRadius: BorderRadius.circular(10),
@@ -1665,7 +1665,7 @@ class _ExpensesTab extends ConsumerWidget {
                           style: GoogleFonts.manrope(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: DT.warning,
+                            color: DT.warningText,
                           ),
                         ),
                       ),
@@ -1928,7 +1928,7 @@ class _ExpenseCard extends StatelessWidget {
                 child: Text(
                   label,
                   style: GoogleFonts.manrope(
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: fg,
                   ),
@@ -2099,7 +2099,7 @@ class _MemberCard extends StatelessWidget {
                       style: GoogleFonts.manrope(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: DT.warning,
+                        color: DT.warningText,
                       ),
                     ),
                   ],
@@ -2276,8 +2276,8 @@ class _IconBtn extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
     onTap: onTap,
     child: Container(
-      width: 40,
-      height: 40,
+      width: 44,
+      height: 44,
       decoration: BoxDecoration(
         color: DT.surface,
         borderRadius: BorderRadius.circular(12),
@@ -2389,7 +2389,7 @@ class _ActionTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
             style: GoogleFonts.manrope(
-              fontSize: 10.5,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               color: primary ? Colors.white : DT.text,
             ),
@@ -2741,7 +2741,7 @@ class _CollectionHero extends ConsumerWidget {
             Text(
               label,
               style: GoogleFonts.manrope(
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: Colors.white.withValues(alpha: 0.55),
                 letterSpacing: 0.4,
@@ -2848,7 +2848,7 @@ class _StatusStrip extends StatelessWidget {
           Text(
             '$value',
             style: GoogleFonts.manrope(
-              fontSize: 19,
+              fontSize: 20,
               fontWeight: FontWeight.w800,
               color: fg,
               height: 1,
@@ -2858,7 +2858,7 @@ class _StatusStrip extends StatelessWidget {
           Text(
             label.toUpperCase(),
             style: GoogleFonts.manrope(
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               color: DT.text.withValues(alpha: 0.7),
               letterSpacing: 0.4,
@@ -3069,7 +3069,7 @@ class _Pill extends StatelessWidget {
     child: Text(
       label,
       style: GoogleFonts.manrope(
-        fontSize: 10,
+        fontSize: 11,
         fontWeight: FontWeight.w700,
         color: fg,
       ),

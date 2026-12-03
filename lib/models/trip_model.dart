@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:duitkita/models/pending_invite.dart';
 
 enum TripStatus { tentative, confirmed, settled }
 
@@ -55,6 +56,11 @@ class TripModel {
   final List<String> travellerIds;
   final List<TripTraveller> travellers;
 
+  /// People invited who have not answered yet, by user id. Read-only here:
+  /// TripService's invite methods are the only writers, and [toMap] leaves it
+  /// out so saving the trip form can never wipe it.
+  final Map<String, PendingInvite> invites;
+
   /// Denormalised count of docs in `trips/{id}/stops`, kept current by
   /// `TripService.addStop`/`deleteStop` so the list screen needs one read.
   final int stopCount;
@@ -73,6 +79,7 @@ class TripModel {
     required this.createdBy,
     this.travellerIds = const [],
     this.travellers = const [],
+    this.invites = const {},
     this.stopCount = 0,
     required this.createdAt,
     required this.updatedAt,
@@ -118,6 +125,7 @@ class TripModel {
               ?.map((t) => TripTraveller.fromMap(Map<String, dynamic>.from(t)))
               .toList() ??
           const [],
+      invites: PendingInvite.mapFrom(data['invites']),
       stopCount: (data['stopCount'] as num?)?.toInt() ?? 0,
       createdAt: (data['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: (data['updatedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
@@ -165,6 +173,7 @@ class TripModel {
       createdBy: createdBy,
       travellerIds: travellerIds ?? this.travellerIds,
       travellers: travellers ?? this.travellers,
+      invites: invites,
       stopCount: stopCount,
       createdAt: createdAt,
       updatedAt: DateTime.now(),

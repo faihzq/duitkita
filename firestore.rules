@@ -90,25 +90,110 @@ service cloud.firestore {
                         resource.data.uid == request.auth.uid);
     }
 
+    // ── Membership by invitation (groups and trips) ───────────────────────
+    // Nobody is put into a group or trip: an admin / organiser adds their uid
+    // to invitedIds (with display details in the invites map), and they join
+    // by accepting — the one write that moves them into memberIds /
+    // travellerIds — or decline. Leaving is always allowed.
+
+    // [after] holds exactly [before] plus [uid].
+    function addsOnly(before, after, uid) {
+      return after.toSet() == before.toSet().union([uid].toSet());
+    }
+
+    // [after] holds exactly [before] minus [uid].
+    function removesOnly(before, after, uid) {
+      return after.toSet() == before.toSet().difference([uid].toSet());
+    }
+
+    // Nobody in [after] who was not already in [before].
+    function addsNobody(before, after) {
+      return after.toSet().difference(before.toSet()).size() == 0;
+    }
+
+    // The caller's own entry leaves the invites map, and nothing else moves.
+    function dropsOwnInvite(before, after) {
+      let uid = request.auth.uid;
+      let b = before.get('invites', {});
+      let a = after.get('invites', {});
+      return a.diff(b).affectedKeys().hasOnly([uid]) && !(uid in a);
+    }
+
+    function isInvited(data) {
+      return isSignedIn() && request.auth.uid in data.get('invitedIds', []);
+    }
+
+    // The caller joins: out of invitedIds, into [idsKey]; nothing else
+    // beyond [extraKeys] changes.
+    function acceptsInvite(idsKey, extraKeys) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let uid = request.auth.uid;
+      return isInvited(before) &&
+             after.diff(before).affectedKeys()
+               .hasOnly([idsKey, 'invitedIds', 'invites', 'updatedAt'].concat(extraKeys)) &&
+             addsOnly(before[idsKey], after[idsKey], uid) &&
+             removesOnly(before.get('invitedIds', []), after.get('invitedIds', []), uid) &&
+             dropsOwnInvite(before, after);
+    }
+
+    // The caller says no: out of invitedIds, and that is all.
+    function declinesInvite() {
+      let before = resource.data;
+      let after = request.resource.data;
+      return isInvited(before) &&
+             after.diff(before).affectedKeys()
+               .hasOnly(['invitedIds', 'invites', 'updatedAt']) &&
+             removesOnly(before.get('invitedIds', []), after.get('invitedIds', []), request.auth.uid) &&
+             dropsOwnInvite(before, after);
+    }
+
+    // The caller leaves [idsKey] (and its display list [extraKeys]); they
+    // cannot add or remove anyone else in the same write.
+    function leaves(idsKey, extraKeys) {
+      let before = resource.data;
+      let after = request.resource.data;
+      return isSignedIn() &&
+             request.auth.uid in before[idsKey] &&
+             after.diff(before).affectedKeys()
+               .hasOnly([idsKey, 'updatedAt'].concat(extraKeys)) &&
+             removesOnly(before[idsKey], after[idsKey], request.auth.uid);
+    }
+
     // Groups collection
     match /groups/{groupId} {
+      // Members read; so does someone invited, to see what they are joining.
       allow read: if isSignedIn() &&
-                     request.auth.uid in resource.data.memberIds;
+                     (request.auth.uid in resource.data.memberIds ||
+                      isInvited(resource.data));
 
+      // A new group has exactly one member, its creator. Everyone else is
+      // invited.
       allow create: if isSignedIn() &&
-                       request.auth.uid == request.resource.data.createdBy;
+                       request.auth.uid == request.resource.data.createdBy &&
+                       request.resource.data.memberIds == [request.auth.uid] &&
+                       !isInvited(request.resource.data);
 
-      // Admin or creator can update group.
-      // A plain member may also remove *themselves* — needed to leave a group
-      // and for account deletion, which must not leave their uid behind. They
-      // can touch nothing else, and cannot remove anyone but themselves.
       allow update: if isSignedIn() &&
-                       (request.auth.uid == resource.data.createdBy ||
-                        isGroupAdmin(groupId) ||
-                        (request.auth.uid in resource.data.memberIds &&
-                         !(request.auth.uid in request.resource.data.memberIds) &&
-                         request.resource.data.diff(resource.data).affectedKeys()
-                           .hasOnly(['memberIds', 'memberCount', 'updatedAt'])));
+                       (managesGroup() ||
+                        acceptsInvite('memberIds', ['memberCount']) &&
+                          request.resource.data.memberCount ==
+                            resource.data.get('memberCount', 0) + 1 ||
+                        declinesInvite() ||
+                        leaves('memberIds', ['memberCount']));
+
+      // The creator or an admin edits the group and its invites, and may
+      // remove members — but never adds one (that is the invitee's accept).
+      // Only the creator hands the group on, and only to an existing member.
+      function managesGroup() {
+        let before = resource.data;
+        let after = request.resource.data;
+        return (request.auth.uid == before.createdBy || isGroupAdmin(groupId)) &&
+               addsNobody(before.memberIds, after.memberIds) &&
+               (after.createdBy == before.createdBy ||
+                (request.auth.uid == before.createdBy &&
+                 after.createdBy in before.memberIds));
+      }
 
       allow delete: if isSignedIn() &&
                        request.auth.uid == resource.data.createdBy;
@@ -118,9 +203,17 @@ service cloud.firestore {
         allow read: if isSignedIn() &&
                        request.auth.uid in get(/databases/$(database)/documents/groups/$(groupId)).data.memberIds;
 
+        // Only your own row: the creator's (admin) row right after creating
+        // the group, or an invitee's plain row in the same write that
+        // accepts the invite. Nobody writes a row for someone else.
         allow create: if isSignedIn() &&
-                        (isGroupAdmin(groupId) ||
-                         request.auth.uid == get(/databases/$(database)/documents/groups/$(groupId)).data.createdBy);
+                        request.auth.uid == memberId &&
+                        (memberId == groupDoc(groupId).createdBy ||
+                         (memberId in groupDoc(groupId).get('invitedIds', []) &&
+                          memberId in getAfter(/databases/$(database)/documents/groups/$(groupId)).data.memberIds &&
+                          request.resource.data.isAdmin == false &&
+                          request.resource.data.get('totalPaid', 0) == 0 &&
+                          request.resource.data.get('paymentCount', 0) == 0));
 
         // Members can remove their own membership (leaving / account deletion).
         allow delete: if isSignedIn() &&
@@ -289,26 +382,34 @@ service cloud.firestore {
         return isSignedIn() && request.auth.uid == tripData().createdBy;
       }
 
+      // Travellers read; so does someone invited, to see what they are joining.
       allow read: if isSignedIn() &&
-                     request.auth.uid in resource.data.travellerIds;
+                     (request.auth.uid in resource.data.travellerIds ||
+                      isInvited(resource.data));
 
-      // The creator must be on the trip they create.
+      // A new trip has exactly one traveller, its organiser. Everyone else
+      // is invited.
       allow create: if isSignedIn() &&
                        request.auth.uid == request.resource.data.createdBy &&
-                       request.auth.uid in request.resource.data.travellerIds;
+                       request.resource.data.travellerIds == [request.auth.uid] &&
+                       !isInvited(request.resource.data);
 
-      // Only the organiser can edit the trip. They may hand ownership to
-      // someone already travelling — needed when deleting their account — but
-      // never to an outsider, so it cannot be stolen or dumped on a stranger.
-      // A traveller may additionally remove *themselves*, and nothing else.
+      // The organiser edits the plan and its invites and may remove
+      // travellers, but never adds one (that is the invitee's accept). They
+      // may hand the trip to someone already travelling — needed when deleting
+      // their account — never to an outsider. Invitees accept (adding their
+      // own entry to the travellers display list) or decline; a traveller may
+      // remove *themselves*, and nothing else.
       allow update: if isSignedIn() &&
                        ((request.auth.uid == resource.data.createdBy &&
+                         addsNobody(resource.data.travellerIds, request.resource.data.travellerIds) &&
                          (request.resource.data.createdBy == resource.data.createdBy ||
                           request.resource.data.createdBy in resource.data.travellerIds)) ||
-                        (request.auth.uid in resource.data.travellerIds &&
-                         !(request.auth.uid in request.resource.data.travellerIds) &&
-                         request.resource.data.diff(resource.data).affectedKeys()
-                           .hasOnly(['travellerIds', 'travellers', 'updatedAt'])));
+                        (acceptsInvite('travellerIds', ['travellers']) &&
+                         request.resource.data.get('travellers', []).size() ==
+                           resource.data.get('travellers', []).size() + 1) ||
+                        declinesInvite() ||
+                        leaves('travellerIds', ['travellers']));
 
       allow delete: if isSignedIn() &&
                        request.auth.uid == resource.data.createdBy;

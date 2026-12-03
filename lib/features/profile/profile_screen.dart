@@ -550,8 +550,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             child: GestureDetector(
                               onTap: () => Navigator.of(context).pop(),
                               child: Container(
-                                width: 36,
-                                height: 36,
+                                width: 44,
+                                height: 44,
                                 decoration: BoxDecoration(
                                   color: DT.surface,
                                   borderRadius: BorderRadius.circular(DS.md),
@@ -765,7 +765,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   'Tap to sync email to your profile for group features.',
                                   style: GoogleFonts.manrope(
                                     fontSize: 12,
-                                    color: DT.warning,
+                                    color: DT.warningText,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -848,8 +848,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 },
                                 activeThumbColor: const Color(0xFFD32F2F),
                                 activeTrackColor: const Color(0xFFEF9A9A),
-                                materialTapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
                               ),
                             ),
                           ),
@@ -880,8 +878,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                   },
                                   activeThumbColor: const Color(0xFFD32F2F),
                                   activeTrackColor: const Color(0xFFEF9A9A),
-                                  materialTapTargetSize:
-                                      MaterialTapTargetSize.shrinkWrap,
                                 ),
                               ),
                             ),

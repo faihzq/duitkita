@@ -150,7 +150,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           horizontal: 4,
                           vertical: DS.sm,
                         ),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
                       child: Text(
                         'Forgot password?',
@@ -202,7 +201,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         style: TextButton.styleFrom(
                           foregroundColor: DT.text,
                           padding: const EdgeInsets.symmetric(horizontal: 6),
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         child: Text(
                           'Create account',

@@ -669,7 +669,7 @@ class _StatCard extends StatelessWidget {
           Text(
             subtitle!,
             style: GoogleFonts.manrope(
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w700,
               color: subtitleColor ?? DT.textTertiary,
             ),
@@ -734,7 +734,7 @@ class _StatusCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             'RM${amount!.toStringAsFixed(2)}',
-            style: GoogleFonts.manrope(fontSize: 10, color: DT.textTertiary),
+            style: GoogleFonts.manrope(fontSize: 11, color: DT.textTertiary),
             textAlign: TextAlign.center,
           ),
         ],
@@ -844,7 +844,7 @@ class _CollectionRateCard extends StatelessWidget {
       Text(
         label,
         style: GoogleFonts.manrope(
-          fontSize: 10,
+          fontSize: 11,
           color: DT.textTertiary,
           fontWeight: FontWeight.w500,
         ),
@@ -941,7 +941,7 @@ class _MonthlyBarChart extends StatelessWidget {
                     child: Text(
                       label,
                       style: GoogleFonts.manrope(
-                        fontSize: 9,
+                        fontSize: 11,
                         color: DT.textSecondary,
                         fontWeight: FontWeight.w600,
                       ),
@@ -958,7 +958,7 @@ class _MonthlyBarChart extends StatelessWidget {
                     (val, _) => Text(
                       val.toInt().toString(),
                       style: GoogleFonts.manrope(
-                        fontSize: 9,
+                        fontSize: 11,
                         color: DT.textTertiary,
                       ),
                     ),
@@ -1096,7 +1096,7 @@ class _CollVsExpChart extends StatelessWidget {
                           child: Text(
                             label,
                             style: GoogleFonts.manrope(
-                              fontSize: 9,
+                              fontSize: 11,
                               color: DT.textSecondary,
                             ),
                           ),
@@ -1112,7 +1112,7 @@ class _CollVsExpChart extends StatelessWidget {
                           (val, _) => Text(
                             val.toInt().toString(),
                             style: GoogleFonts.manrope(
-                              fontSize: 9,
+                              fontSize: 11,
                               color: DT.textTertiary,
                             ),
                           ),
@@ -1177,7 +1177,7 @@ class _LegendDot extends StatelessWidget {
       Text(
         label,
         style: GoogleFonts.manrope(
-          fontSize: 10,
+          fontSize: 11,
           color: DT.textSecondary,
           fontWeight: FontWeight.w600,
         ),
@@ -1338,7 +1338,7 @@ class _RecentExpensesList extends StatelessWidget {
                             Text(
                               '${e.requestedByName} · ${e.date.day} ${_months[e.date.month - 1]} ${e.date.year}',
                               style: GoogleFonts.manrope(
-                                fontSize: 10,
+                                fontSize: 11,
                                 color: DT.textSecondary,
                               ),
                             ),
@@ -1527,7 +1527,7 @@ class _YearlySummaryCard extends StatelessWidget {
       Text(
         label,
         style: GoogleFonts.manrope(
-          fontSize: 10,
+          fontSize: 11,
           color: DT.textTertiary,
           fontWeight: FontWeight.w500,
         ),
@@ -1645,8 +1645,8 @@ class _IconBtn extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
     onTap: onTap,
     child: Container(
-      width: 38,
-      height: 38,
+      width: 44,
+      height: 44,
       decoration: BoxDecoration(
         color: DT.surface,
         border: Border.all(color: DT.border),

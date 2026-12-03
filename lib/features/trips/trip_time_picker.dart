@@ -116,7 +116,7 @@ class _TripTimePickerSheetState extends State<_TripTimePickerSheet> {
                       Text(
                         'When does this stop start?',
                         style: GoogleFonts.manrope(
-                          fontSize: 12.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: DT.textSecondary,
                         ),
@@ -137,7 +137,7 @@ class _TripTimePickerSheetState extends State<_TripTimePickerSheet> {
                   child: Text(
                     formatTimeOfDay(_value),
                     style: GoogleFonts.manrope(
-                      fontSize: 13.5,
+                      fontSize: 14,
                       fontWeight: FontWeight.w800,
                       color: DT.accentDeep,
                       letterSpacing: -0.2,
@@ -358,7 +358,7 @@ class _PeriodButton extends StatelessWidget {
           child: Text(
             label,
             style: GoogleFonts.manrope(
-              fontSize: 13.5,
+              fontSize: 14,
               fontWeight: FontWeight.w800,
               color: active ? Colors.white : DT.textSecondary,
               letterSpacing: 0.2,

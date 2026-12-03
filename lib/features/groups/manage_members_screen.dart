@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:duitkita/config/design_tokens.dart';
 import 'package:duitkita/config/app_links.dart';
 import 'package:duitkita/controllers/auth_controller.dart';
+import 'package:duitkita/models/pending_invite.dart';
 import 'package:duitkita/services/group_service.dart';
 import 'package:duitkita/services/profile_service.dart';
 import 'package:duitkita/utils/utils.dart';
@@ -72,18 +73,27 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
         return;
       }
       final profile = await profileService.getUserProfile(userId);
+      final me = ref.read(authControllerProvider.notifier).currentUser;
+      final myProfile =
+          me == null ? null : await profileService.getUserProfile(me.uid);
+      // An invite, not a membership: they join once they accept.
       await ref
           .read(groupServiceProvider)
-          .addMemberToGroup(
+          .inviteMember(
             groupId: widget.groupId,
-            userId: userId,
-            userName: profile?.name ?? 'Unknown',
-            // Never store a handle in the email field — fall back to what was
-            // typed only when it actually was an email.
-            userEmail: profile?.email ?? (looksLikeEmail ? input : null),
+            invite: PendingInvite(
+              userId: userId,
+              name: profile?.name ?? input,
+              photoUrl: profile?.profileImageUrl,
+              // Only an address that was actually typed — never a handle.
+              email: looksLikeEmail ? input : null,
+              invitedBy: me?.uid ?? '',
+              invitedByName: myProfile?.name ?? 'A group admin',
+              invitedAt: DateTime.now(),
+            ),
           );
       if (mounted) {
-        _snack('Member added successfully');
+        _snack('Invite sent — they join once they accept');
         _emailCtrl.clear();
       }
     } catch (e) {
@@ -92,6 +102,17 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<void> _cancelInvite(PendingInvite invite) async {
+    try {
+      await ref
+          .read(groupServiceProvider)
+          .removeInvite(groupId: widget.groupId, userId: invite.userId);
+      if (mounted) _snack('Invite to ${invite.name} cancelled');
+    } catch (e) {
+      if (mounted) _snack('Could not cancel the invite: $e', isError: true);
     }
   }
 
@@ -405,7 +426,7 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Add member by username or email',
+                        'Invite by username or email',
                         style: GoogleFonts.manrope(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -497,6 +518,20 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
                     ],
                   ),
                 ),
+              ),
+
+            // ── Pending invites (admin only) ─────────────────────────
+            if (_isAdmin)
+              _PendingInvites(
+                invites:
+                    ref
+                        .watch(groupStreamProvider(widget.groupId))
+                        .valueOrNull
+                        ?.invites
+                        .values
+                        .toList() ??
+                    const [],
+                onCancel: _cancelInvite,
               ),
 
             // ── Members list ─────────────────────────────────────────
@@ -666,6 +701,83 @@ class _ManageMembersScreenState extends ConsumerState<ManageMembersScreen> {
 
 // ─── Shared widgets ───────────────────────────────────────────────────────────
 
+/// People invited who have not answered yet, each with a way to withdraw the
+/// invite. Nothing is shown when there are none.
+class _PendingInvites extends StatelessWidget {
+  final List<PendingInvite> invites;
+  final void Function(PendingInvite) onCancel;
+
+  const _PendingInvites({required this.invites, required this.onCancel});
+
+  @override
+  Widget build(BuildContext context) {
+    if (invites.isEmpty) return const SizedBox.shrink();
+    final sorted = [...invites]
+      ..sort((a, b) => a.invitedAt.compareTo(b.invitedAt));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(DS.lg, DS.md, DS.lg, 0),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(DS.md, DS.md, DS.xs, DS.xs),
+        decoration: BoxDecoration(
+          color: DT.surface,
+          border: Border.all(color: DT.border),
+          borderRadius: BorderRadius.circular(DS.cardRadius),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Invited · waiting for them to accept',
+              style: GoogleFonts.manrope(
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: DT.text,
+              ),
+            ),
+            for (final invite in sorted)
+              Row(
+                children: [
+                  const Icon(
+                    Icons.schedule_rounded,
+                    size: 16,
+                    color: DT.textSecondary,
+                  ),
+                  const SizedBox(width: DS.sm),
+                  Expanded(
+                    child: Text(
+                      invite.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.manrope(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: DT.text,
+                      ),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => onCancel(invite),
+                    style: TextButton.styleFrom(
+                      foregroundColor: DT.danger,
+                      minimumSize: const Size(48, 48),
+                    ),
+                    child: Text(
+                      'Cancel',
+                      style: GoogleFonts.manrope(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _MemberAvatar extends ConsumerWidget {
   final String userId;
   final String name;
@@ -734,8 +846,8 @@ class _IconBtn extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
     onTap: onTap,
     child: Container(
-      width: 38,
-      height: 38,
+      width: 44,
+      height: 44,
       decoration: BoxDecoration(
         color: DT.surface,
         border: Border.all(color: DT.border),
@@ -762,7 +874,7 @@ class _Chip extends StatelessWidget {
     child: Text(
       label,
       style: GoogleFonts.manrope(
-        fontSize: 10,
+        fontSize: 11,
         fontWeight: FontWeight.w700,
         color: fg,
       ),

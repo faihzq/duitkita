@@ -699,7 +699,7 @@ class _SummaryCard extends StatelessWidget {
                     Text(
                       'TOTAL EXPENSES',
                       style: GoogleFonts.manrope(
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: DT.accent,
                         letterSpacing: 1.0,
@@ -804,7 +804,7 @@ class _HeroStatCell extends StatelessWidget {
           Text(
             label,
             style: GoogleFonts.manrope(
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
               color: Colors.white.withValues(alpha: 0.55),
             ),

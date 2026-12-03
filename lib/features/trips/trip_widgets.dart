@@ -262,7 +262,7 @@ Future<void> showTravellersSheet(
                     Text(
                       '${travellers.length} on this trip',
                       style: GoogleFonts.manrope(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: DT.textSecondary,
                       ),
@@ -323,7 +323,7 @@ Future<void> showTravellersSheet(
                                   child: Text(
                                     'Organiser',
                                     style: GoogleFonts.manrope(
-                                      fontSize: 10.5,
+                                      fontSize: 11,
                                       fontWeight: FontWeight.w800,
                                       color: DT.textSecondary,
                                     ),
@@ -397,7 +397,7 @@ class TripBackHeader extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.manrope(
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: onDark ? Colors.white70 : DT.textSecondary,
                     ),
@@ -471,7 +471,7 @@ class TripField extends StatelessWidget {
           Text(
             label,
             style: GoogleFonts.manrope(
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: FontWeight.w700,
               color: DT.textSecondary,
               letterSpacing: 0.1,
@@ -483,10 +483,7 @@ class TripField extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               hint!,
-              style: GoogleFonts.manrope(
-                fontSize: 11.5,
-                color: DT.textTertiary,
-              ),
+              style: GoogleFonts.manrope(fontSize: 12, color: DT.textTertiary),
             ),
           ],
         ],
@@ -544,7 +541,7 @@ class TripInput extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.manrope(
-                      fontSize: big ? 16 : 14.5,
+                      fontSize: big ? 16 : 15,
                       fontWeight: filled ? FontWeight.w700 : FontWeight.w500,
                       color: filled ? DT.text : DT.textTertiary,
                       letterSpacing: -0.2,
@@ -634,7 +631,7 @@ class TripTextField extends StatelessWidget {
       onChanged: onChanged,
       cursorColor: DT.accent,
       style: GoogleFonts.manrope(
-        fontSize: big ? 16 : 14.5,
+        fontSize: big ? 16 : 15,
         fontWeight: FontWeight.w700,
         color: DT.text,
         letterSpacing: -0.2,
@@ -653,7 +650,7 @@ class TripTextField extends StatelessWidget {
         contentPadding: EdgeInsets.symmetric(vertical: big ? 13 : 11),
         hintText: placeholder,
         hintStyle: GoogleFonts.manrope(
-          fontSize: big ? 16 : 14.5,
+          fontSize: big ? 16 : 15,
           fontWeight: FontWeight.w500,
           color: DT.textTertiary,
           letterSpacing: -0.2,
@@ -836,7 +833,7 @@ class LegPill extends StatelessWidget {
           Text(
             label,
             style: GoogleFonts.manrope(
-              fontSize: large ? 11.5 : 11,
+              fontSize: large ? 12 : 11,
               fontWeight: FontWeight.w700,
               color: DT.textSecondary,
             ),

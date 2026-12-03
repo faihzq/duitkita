@@ -15,6 +15,7 @@ const crypto = require("crypto");
 const sharp = require("sharp");
 const { publicProfileOf, samePublicProfile, emailQueryOf } = require("./public_profiles");
 const { recomputeMemberStats } = require("./member_stats");
+const { newlyInvited, inviteMessage } = require("./invites");
 const { COMPUTE_LEG_LIMITS, consumeQuota } = require("./rate_limit");
 
 // Google Maps Routes key — set with:
@@ -141,17 +142,61 @@ exports.onMemberAdded = onDocumentCreated(
     // Skip if this member is the group creator
     if (groupData.createdBy === memberId) return;
 
-    await sendNotification(memberId, {
+    // Members join by accepting an invite, so the joiner knows already —
+    // it is the group's creator who wants to hear about it.
+    const memberName = snapshot.data()?.userName || "Someone";
+    await sendNotification(groupData.createdBy, {
       notification: {
-        title: `Welcome to ${groupName}!`,
-        body: `You have been added to ${groupName}. Monthly amount: RM${monthlyAmount.toFixed(2)}`,
+        title: `${memberName} joined ${groupName}`,
+        body:
+          monthlyAmount > 0
+            ? `They accepted your invite. Monthly amount: RM${monthlyAmount.toFixed(2)}`
+            : "They accepted your invite.",
       },
       data: {
-        type: "member_added",
+        type: "member_joined",
         groupId: groupId,
       },
     });
-    console.log(`Sent member-added notification to ${memberId} for group ${groupName}`);
+    console.log(`Told the creator of ${groupName} that ${memberId} joined`);
+  }
+);
+
+/**
+ * Pushes "X invited you to Y" to everyone newly invited to a group or trip.
+ * Triggers on: groups/{id} and trips/{id} — any write
+ */
+async function notifyNewInvites(kind, id, before, after) {
+  for (const uid of newlyInvited(before, after)) {
+    const invite = after?.invites?.[uid] || {};
+    await sendNotification(uid, {
+      notification: inviteMessage(kind, after?.name, invite.invitedByName),
+      data: { type: `${kind}_invite`, [`${kind}Id`]: id },
+    });
+  }
+}
+
+exports.notifyGroupInvites = onDocumentWritten(
+  { document: "groups/{groupId}", region: "asia-southeast1" },
+  async (event) => {
+    await notifyNewInvites(
+      "group",
+      event.params.groupId,
+      event.data?.before?.data(),
+      event.data?.after?.data()
+    );
+  }
+);
+
+exports.notifyTripInvites = onDocumentWritten(
+  { document: "trips/{tripId}", region: "asia-southeast1" },
+  async (event) => {
+    await notifyNewInvites(
+      "trip",
+      event.params.tripId,
+      event.data?.before?.data(),
+      event.data?.after?.data()
+    );
   }
 );
 

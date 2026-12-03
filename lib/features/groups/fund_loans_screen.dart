@@ -41,8 +41,8 @@ class FundLoansScreen extends ConsumerWidget {
                   GestureDetector(
                     onTap: () => Navigator.of(context).pop(),
                     child: Container(
-                      width: 38,
-                      height: 38,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
                         color: DT.surface,
                         borderRadius: BorderRadius.circular(11),
@@ -81,8 +81,8 @@ class FundLoansScreen extends ConsumerWidget {
                   GestureDetector(
                     onTap: () => _openAddLoan(context, ref),
                     child: Container(
-                      width: 38,
-                      height: 38,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
                         color: DT.text,
                         borderRadius: BorderRadius.circular(11),
@@ -542,7 +542,7 @@ class _LoanCard extends StatelessWidget {
                             child: Text(
                               statusLabel,
                               style: GoogleFonts.manrope(
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w800,
                                 color: statusFg,
                               ),
@@ -575,7 +575,7 @@ class _LoanCard extends StatelessWidget {
                       Text(
                         loan.isSettled ? 'settled' : 'left',
                         style: GoogleFonts.manrope(
-                          fontSize: 10,
+                          fontSize: 11,
                           color: DT.textTertiary,
                         ),
                       ),

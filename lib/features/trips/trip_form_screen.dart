@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:duitkita/config/app_theme.dart';
 import 'package:duitkita/config/design_tokens.dart';
 import 'package:duitkita/controllers/auth_controller.dart';
+import 'package:duitkita/models/pending_invite.dart';
 import 'package:duitkita/models/trip_model.dart';
 import 'package:duitkita/services/profile_service.dart';
 import 'package:duitkita/services/trip_service.dart';
@@ -31,6 +32,10 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
   final _destinations = <String>[];
   final _travellers = <TripTraveller>[];
 
+  /// People invited and not yet answered — the trip's existing invites when
+  /// editing, plus anyone added in this form. They join once they accept.
+  final _invited = <TripTraveller>[];
+
   DateTime? _start;
   DateTime? _end;
   TripStatus _status = TripStatus.tentative;
@@ -48,6 +53,15 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
       _name.text = e.name;
       _destinations.addAll(e.destinations);
       _travellers.addAll(e.travellers);
+      _invited.addAll(
+        e.invites.values.map(
+          (i) => TripTraveller(
+            userId: i.userId,
+            name: i.name,
+            photoUrl: i.photoUrl,
+          ),
+        ),
+      );
       _start = e.startDate;
       _end = e.endDate;
       _status = e.status;
@@ -135,10 +149,14 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
         if (mounted) showSnackBar(context, 'They are already on this trip');
         return;
       }
+      if (_invited.any((t) => t.userId == uid)) {
+        if (mounted) showSnackBar(context, 'They are already invited');
+        return;
+      }
       final p = await profiles.getUserProfile(uid);
       if (!mounted) return;
       setState(
-        () => _travellers.add(
+        () => _invited.add(
           TripTraveller(
             userId: uid,
             name: p?.name ?? v.split('@').first,
@@ -191,10 +209,7 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
               '$orphaned stop${orphaned == 1 ? '' : 's'} sit after the new end '
               'date. They stay saved, but you will not see them until you extend '
               'the trip again.',
-              style: GoogleFonts.manrope(
-                fontSize: 13.5,
-                color: DT.textSecondary,
-              ),
+              style: GoogleFonts.manrope(fontSize: 14, color: DT.textSecondary),
             ),
             actions: [
               TextButton(
@@ -248,7 +263,8 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
             status: _status,
             emoji: autoTripEmoji(seed),
             bandGradient: TripBands.autoKey(seed),
-            travellers: _travellers,
+            // Everyone but the organiser becomes an invite (TripService).
+            travellers: [..._travellers, ..._invited],
           );
       if (!mounted) return;
       Navigator.of(
@@ -269,19 +285,49 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
 
     setState(() => _saving = true);
     try {
-      await ref
-          .read(tripServiceProvider)
-          .updateTrip(
-            trip.copyWith(
-              name: _name.text.trim(),
-              destinations: _destinations,
-              startDate: _start,
-              endDate: _end,
-              status: _status,
-              travellerIds: _travellers.map((t) => t.userId).toList(),
-              travellers: _travellers,
-            ),
-          );
+      final trips = ref.read(tripServiceProvider);
+      await trips.updateTrip(
+        trip.copyWith(
+          name: _name.text.trim(),
+          destinations: _destinations,
+          startDate: _start,
+          endDate: _end,
+          status: _status,
+          travellerIds: _travellers.map((t) => t.userId).toList(),
+          travellers: _travellers,
+        ),
+      );
+
+      // Invites changed in this form: send the new ones, withdraw the ones
+      // taken off the list.
+      final me = ref.read(authControllerProvider.notifier).currentUser;
+      final myName =
+          _travellers
+              .where((t) => t.userId == me?.uid)
+              .map((t) => t.name)
+              .firstOrNull ??
+          'The organiser';
+      final wanted = {for (final t in _invited) t.userId: t};
+      for (final t in wanted.values) {
+        if (trip.invites.containsKey(t.userId)) continue;
+        await trips.inviteTraveller(
+          tripId: trip.id,
+          invite: PendingInvite(
+            userId: t.userId,
+            name: t.name,
+            photoUrl: t.photoUrl,
+            invitedBy: me?.uid ?? '',
+            invitedByName: myName,
+            invitedAt: DateTime.now(),
+          ),
+        );
+      }
+      for (final userId in trip.invites.keys) {
+        if (!wanted.containsKey(userId)) {
+          await trips.removeInvite(tripId: trip.id, userId: userId);
+        }
+      }
+
       if (mounted) {
         Navigator.of(context).pop();
         showSnackBar(context, 'Trip updated');
@@ -481,7 +527,9 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              '${_travellers.length} added',
+                              _invited.isEmpty
+                                  ? '${_travellers.length} on this trip'
+                                  : '${_travellers.length} on this trip · ${_invited.length} invited',
                               style: GoogleFonts.manrope(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
@@ -492,8 +540,8 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
                           GestureDetector(
                             onTap: _addTraveller,
                             child: Container(
-                              width: 34,
-                              height: 34,
+                              width: 44,
+                              height: 44,
                               decoration: BoxDecoration(
                                 color: DT.accentSoft,
                                 borderRadius: BorderRadius.circular(10),
@@ -513,7 +561,9 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
                   // Named list, so travellers can be removed individually —
                   // the avatar stack alone gives nothing to tap. Always shown
                   // when editing, so it doesn't vanish as you remove people.
-                  if (_isEditing || _travellers.length > 1)
+                  if (_isEditing ||
+                      _travellers.length > 1 ||
+                      _invited.isNotEmpty)
                     TripField(
                       label: 'On this trip',
                       child: Column(
@@ -528,6 +578,19 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
                                 isOrganiser: t.userId == _organiserId,
                                 onRemove:
                                     () => setState(() => _travellers.remove(t)),
+                              ),
+                            ),
+                          // Invited, not yet joined: removing withdraws the
+                          // invite when the trip is saved.
+                          for (final t in _invited)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 8),
+                              child: _TravellerRow(
+                                traveller: t,
+                                isOrganiser: false,
+                                pending: true,
+                                onRemove:
+                                    () => setState(() => _invited.remove(t)),
                               ),
                             ),
                         ],
@@ -567,7 +630,7 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
                                     child: Text(
                                       tripStatusLabel(s),
                                       style: GoogleFonts.manrope(
-                                        fontSize: 13.5,
+                                        fontSize: 14,
                                         fontWeight: FontWeight.w700,
                                         color:
                                             s == _status
@@ -610,11 +673,15 @@ class _TripFormScreenState extends ConsumerState<TripFormScreen> {
 class _TravellerRow extends StatelessWidget {
   final TripTraveller traveller;
   final bool isOrganiser;
+
+  /// Invited, not joined yet.
+  final bool pending;
   final VoidCallback onRemove;
 
   const _TravellerRow({
     required this.traveller,
     required this.isOrganiser,
+    this.pending = false,
     required this.onRemove,
   });
 
@@ -636,15 +703,29 @@ class _TravellerRow extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              traveller.name,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.manrope(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-                color: DT.text,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  traveller.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.manrope(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: DT.text,
+                  ),
+                ),
+                if (pending)
+                  Text(
+                    'Invited · joins once they accept',
+                    style: GoogleFonts.manrope(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: DT.textSecondary,
+                    ),
+                  ),
+              ],
             ),
           ),
           if (isOrganiser)
@@ -657,7 +738,7 @@ class _TravellerRow extends StatelessWidget {
               child: Text(
                 'Organiser',
                 style: GoogleFonts.manrope(
-                  fontSize: 10.5,
+                  fontSize: 11,
                   fontWeight: FontWeight.w800,
                   color: DT.textSecondary,
                 ),

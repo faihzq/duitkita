@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:duitkita/controllers/auth_controller.dart';
+import 'package:duitkita/models/pending_invite.dart';
 import 'package:duitkita/services/group_service.dart';
 import 'package:duitkita/services/profile_service.dart';
 import 'package:duitkita/services/storage_service.dart';
@@ -223,9 +224,9 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
         }
       }
 
-      // Resolve invited usernames/emails to real users and add them. Entries
-      // with no matching account are collected and reported (they can join by
-      // link).
+      // Resolve the usernames/emails entered to real users and invite them —
+      // they join once they accept. Entries with no matching account are
+      // collected and reported (they can join by link).
       final profileService = ref.read(profileServiceProvider);
       final notFound = <String>[];
       for (final invite in _invites) {
@@ -241,15 +242,19 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
               .getUserProfile(uid)
               .timeout(const Duration(seconds: 8));
           await groupService
-              .addMemberToGroup(
+              .inviteMember(
                 groupId: groupId,
-                userId: uid,
-                userName: p?.name ?? 'Member',
-                // Only an email belongs in the email field — a handle would
-                // make the member row show "@fairul" where an address is
-                // expected.
-                userEmail:
-                    p?.email ?? (_looksLikeEmail(invite) ? invite : null),
+                invite: PendingInvite(
+                  userId: uid,
+                  name: p?.name ?? invite,
+                  photoUrl: p?.profileImageUrl,
+                  // Only an email belongs in the email field — a handle
+                  // would show "@fairul" where an address is expected.
+                  email: _looksLikeEmail(invite) ? invite : null,
+                  invitedBy: userId,
+                  invitedByName: profile?.name ?? 'A group admin',
+                  invitedAt: DateTime.now(),
+                ),
               )
               .timeout(const Duration(seconds: 15));
         } catch (_) {
@@ -258,13 +263,13 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
       }
 
       if (mounted) {
-        final added = _invites.length - notFound.length;
+        final invited = _invites.length - notFound.length;
         final msg =
             _invites.isEmpty
                 ? 'Group created — invite members from the group page'
                 : notFound.isEmpty
-                ? 'Group created · $added member${added == 1 ? '' : 's'} added'
-                : 'Group created · $added added · ${notFound.length} not on DuitKita yet';
+                ? 'Group created · $invited invite${invited == 1 ? '' : 's'} sent'
+                : 'Group created · $invited invited · ${notFound.length} not on DuitKita yet';
         showSnackBar(context, msg);
         Navigator.of(context).pop();
       }
@@ -591,7 +596,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                                               child: Text(
                                                 _ordinal(day),
                                                 style: GoogleFonts.manrope(
-                                                  fontSize: 12.5,
+                                                  fontSize: 13,
                                                   fontWeight: FontWeight.w700,
                                                   color:
                                                       active
@@ -654,7 +659,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                               child: Text.rich(
                                 TextSpan(
                                   style: GoogleFonts.manrope(
-                                    fontSize: 12.5,
+                                    fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                     color: DT.text,
                                     height: 1.4,
@@ -707,7 +712,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                               child: Text(
                                 'No fixed amount — add expenses as they happen and each share is split between members.',
                                 style: GoogleFonts.manrope(
-                                  fontSize: 12.5,
+                                  fontSize: 13,
                                   fontWeight: FontWeight.w500,
                                   color: DT.textSecondary,
                                   height: 1.4,
@@ -791,7 +796,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                                             child: Text(
                                               'You',
                                               style: GoogleFonts.manrope(
-                                                fontSize: 10,
+                                                fontSize: 11,
                                                 fontWeight: FontWeight.w700,
                                                 color: DT.accentDeep,
                                               ),
@@ -870,8 +875,8 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                                           () => _invites.remove(invite),
                                         ),
                                     child: Container(
-                                      width: 32,
-                                      height: 32,
+                                      width: 44,
+                                      height: 44,
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
                                         color: DT.surfaceAlt,
@@ -931,13 +936,15 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                                     ),
                                     decoration: BoxDecoration(
                                       color:
-                                          _inviteValid ? DT.text : DT.surfaceAlt,
+                                          _inviteValid
+                                              ? DT.text
+                                              : DT.surfaceAlt,
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: Text(
                                       'Add',
                                       style: GoogleFonts.manrope(
-                                        fontSize: 12.5,
+                                        fontSize: 13,
                                         fontWeight: FontWeight.w700,
                                         color:
                                             _inviteValid
@@ -957,7 +964,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                     Text(
                       'You can also invite by QR code or link after the group is created.',
                       style: GoogleFonts.manrope(
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: DT.textTertiary,
                         height: 1.45,
@@ -985,7 +992,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
                         _blockedReason!,
                         textAlign: TextAlign.center,
                         style: GoogleFonts.manrope(
-                          fontSize: 12.5,
+                          fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: DT.textSecondary,
                         ),
@@ -1056,7 +1063,7 @@ class _Label extends StatelessWidget {
     child: Text(
       text,
       style: GoogleFonts.manrope(
-        fontSize: 10,
+        fontSize: 11,
         fontWeight: FontWeight.w700,
         color: DT.textSecondary,
         letterSpacing: 0.5,

@@ -114,7 +114,7 @@ class _JdtMatchesScreenState extends ConsumerState<JdtMatchesScreen>
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.manrope(
                                 fontWeight: FontWeight.w700,
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 color: Colors.white.withValues(alpha: 0.78),
                                 letterSpacing: 0.8,
                               ),
@@ -1025,20 +1025,26 @@ class _MatchCard extends StatelessWidget {
                     child: Text(
                       'Manually added',
                       style: GoogleFonts.manrope(
-                        fontSize: 10,
-                        color: DT.warning,
+                        fontSize: 11,
+                        color: DT.warningText,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
                   if (onDelete != null) ...[
                     const SizedBox(width: DS.sm),
-                    GestureDetector(
-                      onTap: () => onDelete!(match),
-                      child: Icon(
+                    IconButton(
+                      onPressed: () => onDelete!(match),
+                      tooltip: 'Delete match',
+                      icon: Icon(
                         Icons.delete_outline_rounded,
-                        size: 18,
-                        color: DT.danger.withValues(alpha: 0.6),
+                        size: 20,
+                        color: DT.danger.withValues(alpha: 0.8),
+                      ),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints.tightFor(
+                        width: 44,
+                        height: 44,
                       ),
                     ),
                   ],
@@ -1272,7 +1278,7 @@ class _TeamChip extends StatelessWidget {
           duration: duration,
           curve: Curves.easeOut,
           style: GoogleFonts.manrope(
-            fontSize: 13.5,
+            fontSize: 14,
             fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
             color:
                 selected ? _jdtRedDark : Colors.white.withValues(alpha: 0.78),

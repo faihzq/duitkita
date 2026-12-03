@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:duitkita/models/trip_model.dart';
 import 'package:duitkita/models/itinerary_stop.dart';
+import 'package:duitkita/models/pending_invite.dart';
 
 class TripService {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -62,13 +63,25 @@ class TripService {
     }
 
     // The creator always travels — guard against a caller omitting them.
-    final people = [...travellers];
-    if (!people.any((t) => t.userId == createdBy)) {
+    final organiser = travellers.where((t) => t.userId == createdBy);
+    if (organiser.isEmpty) {
       throw Exception('The trip creator must be in the traveller list');
     }
+    // Everyone else is invited, not added: they join by accepting.
+    final now = DateTime.now();
+    final invites = {
+      for (final t in travellers.where((t) => t.userId != createdBy))
+        t.userId: PendingInvite(
+          userId: t.userId,
+          name: t.name,
+          photoUrl: t.photoUrl,
+          invitedBy: createdBy,
+          invitedByName: organiser.first.name,
+          invitedAt: now,
+        ),
+    };
 
     try {
-      final now = DateTime.now();
       final trip = TripModel(
         id: '',
         name: name.trim(),
@@ -79,12 +92,18 @@ class TripService {
         emoji: emoji,
         bandGradient: bandGradient,
         createdBy: createdBy,
-        travellerIds: people.map((t) => t.userId).toList(),
-        travellers: people,
+        travellerIds: [createdBy],
+        travellers: [organiser.first],
         createdAt: now,
         updatedAt: now,
       );
-      final doc = await _trips.add(trip.toMap());
+      final doc = await _trips.add({
+        ...trip.toMap(),
+        if (invites.isNotEmpty) ...{
+          'invitedIds': invites.keys.toList(),
+          'invites': {for (final i in invites.values) i.userId: i.toMap()},
+        },
+      });
       return doc.id;
     } catch (e) {
       throw Exception('Failed to create trip: $e');
@@ -105,12 +124,67 @@ class TripService {
     });
   }
 
-  Future<void> addTraveller(String tripId, TripTraveller traveller) async {
+  // ── Invitations ─────────────────────────────────────────────────────────
+  //
+  // Nobody is added to a trip: the organiser invites them, and they join by
+  // accepting (or decline). firestore.rules enforces this — the organiser
+  // cannot write anyone into travellerIds, only the invitee can move
+  // themselves there.
+
+  /// Invites [invite.userId] to the trip.
+  Future<void> inviteTraveller({
+    required String tripId,
+    required PendingInvite invite,
+  }) async {
     await _trips.doc(tripId).update({
-      'travellerIds': FieldValue.arrayUnion([traveller.userId]),
-      'travellers': FieldValue.arrayUnion([traveller.toMap()]),
+      'invitedIds': FieldValue.arrayUnion([invite.userId]),
+      'invites.${invite.userId}': invite.toMap(),
       'updatedAt': Timestamp.fromDate(DateTime.now()),
     });
+  }
+
+  /// Withdraws a pending invite (organiser), or declines one (the invitee).
+  Future<void> removeInvite({
+    required String tripId,
+    required String userId,
+  }) async {
+    await _trips.doc(tripId).update({
+      'invitedIds': FieldValue.arrayRemove([userId]),
+      'invites.$userId': FieldValue.delete(),
+      'updatedAt': Timestamp.fromDate(DateTime.now()),
+    });
+  }
+
+  /// The invitee joins, adding themselves to the travellers shown on the trip.
+  Future<void> acceptInvite({
+    required String tripId,
+    required TripTraveller me,
+  }) async {
+    await _trips.doc(tripId).update({
+      'travellerIds': FieldValue.arrayUnion([me.userId]),
+      'travellers': FieldValue.arrayUnion([me.toMap()]),
+      'invitedIds': FieldValue.arrayRemove([me.userId]),
+      'invites.${me.userId}': FieldValue.delete(),
+      'updatedAt': Timestamp.fromDate(DateTime.now()),
+    });
+  }
+
+  /// Trips [userId] has been invited to and not yet answered.
+  Stream<List<TripModel>> tripInvitesStream(String userId) {
+    return _trips
+        .where('invitedIds', arrayContains: userId)
+        .snapshots()
+        .map(
+          (snap) =>
+              snap.docs
+                  .map(
+                    (d) => TripModel.fromMap(
+                      d.data() as Map<String, dynamic>,
+                      d.id,
+                    ),
+                  )
+                  .toList(),
+        );
   }
 
   /// Deletes the trip and every stop under it. Firestore does not cascade, so
@@ -214,6 +288,12 @@ final tripsStreamProvider = StreamProvider.family<List<TripModel>, String>((
 });
 
 /// A single trip, live.
+/// Trips the user has been invited to and not yet answered.
+final tripInvitesStreamProvider =
+    StreamProvider.family<List<TripModel>, String>((ref, userId) {
+      return ref.watch(tripServiceProvider).tripInvitesStream(userId);
+    });
+
 final tripStreamProvider = StreamProvider.family<TripModel?, String>((
   ref,
   tripId,

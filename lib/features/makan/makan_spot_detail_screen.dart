@@ -49,10 +49,7 @@ class MakanSpotDetailScreen extends ConsumerWidget {
             ),
             content: Text(
               '“${spot.name}” will be removed for everyone.',
-              style: GoogleFonts.manrope(
-                fontSize: 13.5,
-                color: DT.textSecondary,
-              ),
+              style: GoogleFonts.manrope(fontSize: 14, color: DT.textSecondary),
             ),
             actions: [
               TextButton(
@@ -163,11 +160,7 @@ class MakanSpotDetailScreen extends ConsumerWidget {
                   _Card(
                     child: Row(
                       children: [
-                        MakanEmojiTile(
-                          spot: spot,
-                          size: 54,
-                          showPhoto: false,
-                        ),
+                        MakanEmojiTile(spot: spot, size: 54, showPhoto: false),
                         const SizedBox(width: 14),
                         Expanded(
                           child: Column(
@@ -176,7 +169,7 @@ class MakanSpotDetailScreen extends ConsumerWidget {
                               MakanStatusLine(
                                 status: status,
                                 now: now,
-                                fontSize: 13.5,
+                                fontSize: 14,
                               ),
                               if (spot.categories.isNotEmpty) ...[
                                 const SizedBox(height: 6),
@@ -288,7 +281,7 @@ class MakanSpotDetailScreen extends ConsumerWidget {
                               child: Text(
                                 'Not set yet. Edit the spot to add them.',
                                 style: GoogleFonts.manrope(
-                                  fontSize: 13.5,
+                                  fontSize: 14,
                                   color: DT.textSecondary,
                                 ),
                               ),
@@ -344,7 +337,7 @@ class _HoursRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = GoogleFonts.manrope(
-      fontSize: 13.5,
+      fontSize: 14,
       fontWeight: today ? FontWeight.w800 : FontWeight.w600,
       color: slots.isEmpty ? DT.danger : (today ? DT.text : DT.textSecondary),
     );

@@ -343,7 +343,7 @@ class _BulkImportScreenState extends ConsumerState<BulkImportScreen> {
                             Text(
                               labels[i],
                               style: GoogleFonts.manrope(
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 color: active ? DT.text : DT.textSecondary,
                               ),
@@ -634,7 +634,7 @@ class _BulkImportScreenState extends ConsumerState<BulkImportScreen> {
                           Text(
                             m.userEmail!,
                             style: GoogleFonts.manrope(
-                              fontSize: 10,
+                              fontSize: 11,
                               color: DT.textSecondary,
                             ),
                           ),
@@ -1097,8 +1097,8 @@ class _IconBtn extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
     onTap: onTap,
     child: Container(
-      width: 38,
-      height: 38,
+      width: 44,
+      height: 44,
       decoration: BoxDecoration(
         color: DT.surface,
         border: Border.all(color: DT.border),

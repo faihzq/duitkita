@@ -274,7 +274,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.manrope(
-                                fontSize: 12.5,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w600,
                                 color: Colors.white.withValues(alpha: 0.82),
                               ),
@@ -398,7 +398,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
                     child: Text(
                       'Only ${_organiserName(trip)} can change this itinerary',
                       style: GoogleFonts.manrope(
-                        fontSize: 12.5,
+                        fontSize: 13,
                         fontWeight: FontWeight.w600,
                         color: DT.textSecondary,
                       ),
@@ -533,7 +533,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
                         Text(
                           'Navigate this day',
                           style: GoogleFonts.manrope(
-                            fontSize: 13.5,
+                            fontSize: 14,
                             fontWeight: FontWeight.w800,
                             color: DT.accentDeep,
                             letterSpacing: -0.2,
@@ -542,7 +542,7 @@ class _ItineraryScreenState extends ConsumerState<ItineraryScreen> {
                         Text(
                           'Opens the full route in Google Maps',
                           style: GoogleFonts.manrope(
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                             color: DT.accentDeep.withValues(alpha: 0.8),
                           ),
@@ -624,7 +624,7 @@ class _HeaderStat extends StatelessWidget {
         Text(
           label,
           style: GoogleFonts.manrope(
-            fontSize: 12.5,
+            fontSize: 13,
             fontWeight: FontWeight.w700,
             color: Colors.white.withValues(alpha: 0.9),
           ),
@@ -693,7 +693,7 @@ class _DayTab extends StatelessWidget {
             Text(
               'DAY $day',
               style: GoogleFonts.manrope(
-                fontSize: 10.5,
+                fontSize: 11,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.3,
                 color: active ? Colors.white70 : DT.textTertiary,
@@ -713,7 +713,7 @@ class _DayTab extends StatelessWidget {
             Text(
               tripWeekdays[date.weekday - 1],
               style: GoogleFonts.manrope(
-                fontSize: 10.5,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: active ? Colors.white70 : DT.textSecondary,
               ),
@@ -751,7 +751,7 @@ class _StopRow extends StatelessWidget {
                 stop.time.replaceAll(' ', ''),
                 textAlign: TextAlign.right,
                 style: GoogleFonts.manrope(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: DT.text,
                   letterSpacing: -0.2,
@@ -845,7 +845,7 @@ class _StopRow extends StatelessWidget {
                                 Text(
                                   stop.title,
                                   style: GoogleFonts.manrope(
-                                    fontSize: 13.5,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w700,
                                     color: DT.text,
                                     letterSpacing: -0.2,
@@ -859,7 +859,7 @@ class _StopRow extends StatelessWidget {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.manrope(
-                                      fontSize: 11.5,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w500,
                                       color: DT.textSecondary,
                                     ),
@@ -992,7 +992,7 @@ class _EmptyDay extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.manrope(
-                        fontSize: 13.5,
+                        fontSize: 14,
                         fontWeight: FontWeight.w800,
                         color: DT.accentDeep,
                       ),
@@ -1035,7 +1035,7 @@ class _DashedButton extends StatelessWidget {
               Text(
                 label,
                 style: GoogleFonts.manrope(
-                  fontSize: 13.5,
+                  fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: DT.textSecondary,
                 ),

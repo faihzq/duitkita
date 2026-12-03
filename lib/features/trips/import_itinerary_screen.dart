@@ -207,7 +207,7 @@ class _ImportItineraryScreenState extends ConsumerState<ImportItineraryScreen> {
                         child: Text(
                           line[1],
                           style: GoogleFonts.manrope(
-                            fontSize: 11.5,
+                            fontSize: 12,
                             color: DT.textSecondary,
                           ),
                         ),
@@ -220,7 +220,7 @@ class _ImportItineraryScreenState extends ConsumerState<ImportItineraryScreen> {
                 'The type of each stop is guessed from the wording — you can '
                 'change any of it afterwards.',
                 style: GoogleFonts.manrope(
-                  fontSize: 11.5,
+                  fontSize: 12,
                   color: DT.textTertiary,
                   height: 1.4,
                 ),
@@ -388,7 +388,7 @@ class _Warning extends StatelessWidget {
             child: Text(
               text,
               style: GoogleFonts.manrope(
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: DT.text,
                 height: 1.4,

@@ -88,13 +88,17 @@ Future<void> scrollIntoView(
       await tester.scrollUntilVisible(finder, 120, scrollable: scrollable);
     }
   }
-  // Leave an already-visible widget where it is, so tests that never needed
-  // scrolling (the as-written run) see exactly the same layout as before.
+  // Leave a widget alone when a tap on its centre would reach it, so tests
+  // that never needed scrolling (the as-written run) see exactly the same
+  // layout as before. On screen is not enough: a fixed bar (a Save button
+  // along the bottom) can cover it.
   final view = tester.view;
   final screen = Offset.zero & (view.physicalSize / view.devicePixelRatio);
   final rect = tester.getRect(finder.first);
   if (screen.contains(rect.topLeft) && screen.contains(rect.bottomRight)) {
-    return;
+    final target = tester.renderObject(finder.first);
+    final hit = tester.hitTestOnBinding(rect.center);
+    if (hit.path.any((entry) => entry.target == target)) return;
   }
   // Centred, so what sits just below it (hints, helper text) shows too.
   await Scrollable.ensureVisible(tester.element(finder.first), alignment: 0.5);

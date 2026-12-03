@@ -164,7 +164,7 @@ class _MakanListScreenState extends ConsumerState<MakanListScreen> {
                       title: Text(
                         label,
                         style: GoogleFonts.manrope(
-                          fontSize: 14.5,
+                          fontSize: 15,
                           fontWeight: FontWeight.w700,
                           color: DT.text,
                         ),
@@ -324,7 +324,7 @@ class _MakanListScreenState extends ConsumerState<MakanListScreen> {
                       Text(
                         'Add',
                         style: GoogleFonts.manrope(
-                          fontSize: 13.5,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
                         ),
@@ -525,7 +525,7 @@ class _Hint extends StatelessWidget {
       child: Text(
         text,
         style: GoogleFonts.manrope(
-          fontSize: 12.5,
+          fontSize: 13,
           fontWeight: FontWeight.w600,
           color: DT.info,
           height: 1.4,
@@ -551,7 +551,7 @@ class _NoMatch extends StatelessWidget {
         'Nothing open for this. Try another time or area.',
         textAlign: TextAlign.center,
         style: GoogleFonts.manrope(
-          fontSize: 13.5,
+          fontSize: 14,
           fontWeight: FontWeight.w600,
           color: DT.textSecondary,
         ),
@@ -639,7 +639,7 @@ class _OutlineButton extends StatelessWidget {
             Text(
               label,
               style: GoogleFonts.manrope(
-                fontSize: 14.5,
+                fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: DT.text,
               ),

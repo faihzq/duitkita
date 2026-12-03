@@ -189,8 +189,8 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                         GestureDetector(
                           onTap: () => Navigator.of(context).pop(),
                           child: Container(
-                            width: 38,
-                            height: 38,
+                            width: 44,
+                            height: 44,
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(11),
@@ -340,7 +340,7 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                                       'Delete request',
                                       maxLines: 1,
                                       style: GoogleFonts.manrope(
-                                        fontSize: 13.5,
+                                        fontSize: 14,
                                         fontWeight: FontWeight.w700,
                                         color: DT.danger,
                                         letterSpacing: -0.2,
@@ -577,8 +577,8 @@ class _ConfirmScreenState extends State<_ConfirmScreen> {
                   GestureDetector(
                     onTap: widget.onBack,
                     child: Container(
-                      width: 38,
-                      height: 38,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(
                         color: DT.surface,
                         borderRadius: BorderRadius.circular(11),
@@ -699,7 +699,7 @@ class _ConfirmScreenState extends State<_ConfirmScreen> {
                     Text(
                       'REASON · REQUIRED',
                       style: GoogleFonts.manrope(
-                        fontSize: 10,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: DT.textSecondary,
                         letterSpacing: 0.5,
@@ -980,7 +980,7 @@ class _DeleteRequestDialog extends StatelessWidget {
                         child: Text(
                           'Keep it',
                           style: GoogleFonts.manrope(
-                            fontSize: 13.5,
+                            fontSize: 14,
                             fontWeight: FontWeight.w700,
                             color: DT.text,
                           ),
@@ -1003,7 +1003,7 @@ class _DeleteRequestDialog extends StatelessWidget {
                         child: Text(
                           'Delete',
                           style: GoogleFonts.manrope(
-                            fontSize: 13.5,
+                            fontSize: 14,
                             fontWeight: FontWeight.w700,
                             color: Colors.white,
                           ),
@@ -1139,7 +1139,7 @@ class _HeroCard extends StatelessWidget {
             child: Text(
               'GROUP EXPENSE',
               style: GoogleFonts.manrope(
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: FontWeight.w700,
                 color: DT.catBills,
                 letterSpacing: 0.3,
@@ -1238,7 +1238,7 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) => Text(
     text.toUpperCase(),
     style: GoogleFonts.manrope(
-      fontSize: 10,
+      fontSize: 11,
       fontWeight: FontWeight.w700,
       color: DT.textSecondary,
       letterSpacing: 0.5,
@@ -1420,7 +1420,7 @@ class _TrustStat extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.manrope(
-                  fontSize: 10,
+                  fontSize: 11,
                   color: DT.textSecondary,
                   fontWeight: FontWeight.w600,
                 ),
@@ -1528,9 +1528,9 @@ class _ReceiptCard extends StatelessWidget {
                         child: Text(
                           'Receipt attached',
                           style: GoogleFonts.manrope(
-                            fontSize: 10,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
-                            color: DT.success,
+                            color: DT.successText,
                           ),
                         ),
                       ),

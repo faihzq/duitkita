@@ -160,8 +160,8 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
                         GestureDetector(
                           onTap: () => Navigator.pop(context),
                           child: Container(
-                            width: 38,
-                            height: 38,
+                            width: 44,
+                            height: 44,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.12),
@@ -498,7 +498,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
                                 Text(
                                   'Paid off in ${_payoffLabel()}',
                                   style: GoogleFonts.manrope(
-                                    fontSize: 13.5,
+                                    fontSize: 14,
                                     fontWeight: FontWeight.w800,
                                     color: DT.text,
                                     letterSpacing: -0.2,
@@ -507,7 +507,7 @@ class _AddDebtScreenState extends ConsumerState<AddDebtScreen> {
                                 Text(
                                   '$_payoffMonths payment${_payoffMonths == 1 ? '' : 's'} of RM ${_monthlyNum.toStringAsFixed(0)}',
                                   style: GoogleFonts.manrope(
-                                    fontSize: 11.5,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w500,
                                     color: DT.textSecondary,
                                   ),
@@ -638,7 +638,7 @@ class _TypeTab extends StatelessWidget {
             Text(
               label,
               style: GoogleFonts.manrope(
-                fontSize: 13.5,
+                fontSize: 14,
                 fontWeight: FontWeight.w700,
                 color: selected ? DT.text : Colors.white70,
               ),
@@ -660,7 +660,7 @@ class _Label extends StatelessWidget {
     child: Text(
       text,
       style: GoogleFonts.manrope(
-        fontSize: 10,
+        fontSize: 11,
         fontWeight: FontWeight.w700,
         color: DT.textSecondary,
         letterSpacing: 0.5,

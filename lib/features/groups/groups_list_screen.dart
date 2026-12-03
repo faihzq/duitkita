@@ -106,8 +106,8 @@ class _GroupsListScreenState extends ConsumerState<GroupsListScreen> {
                       GestureDetector(
                         onTap: widget.onBack,
                         child: Container(
-                          width: 38,
-                          height: 38,
+                          width: 44,
+                          height: 44,
                           decoration: BoxDecoration(
                             color: DT.surface,
                             borderRadius: BorderRadius.circular(11),
@@ -396,7 +396,7 @@ class _GroupCard extends ConsumerWidget {
                           child: Text(
                             'Admin',
                             style: GoogleFonts.manrope(
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: DT.catGroups,
                             ),
@@ -489,7 +489,7 @@ class _GroupCard extends ConsumerWidget {
                                 TextSpan(
                                   text: '/mo',
                                   style: GoogleFonts.manrope(
-                                    fontSize: 10,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                     color: DT.textTertiary,
                                   ),
@@ -581,7 +581,7 @@ class _StatusPill extends StatelessWidget {
       child: Text(
         label,
         style: GoogleFonts.manrope(
-          fontSize: 10,
+          fontSize: 11,
           fontWeight: FontWeight.w700,
           color: fg,
         ),
@@ -738,7 +738,7 @@ class _EmptyState extends StatelessWidget {
                               child: Text(
                                 '${e.key + 1}',
                                 style: GoogleFonts.manrope(
-                                  fontSize: 10,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w800,
                                   color: DT.accentDeep,
                                 ),

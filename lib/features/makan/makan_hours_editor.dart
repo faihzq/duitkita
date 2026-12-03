@@ -255,7 +255,7 @@ class _DayToggle extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        height: 38,
+        height: 44,
         decoration: BoxDecoration(
           color: on ? DT.catMakan : DT.surface,
           borderRadius: BorderRadius.circular(11),
@@ -265,7 +265,7 @@ class _DayToggle extends StatelessWidget {
           child: Text(
             label,
             style: GoogleFonts.manrope(
-              fontSize: 12.5,
+              fontSize: 13,
               fontWeight: FontWeight.w800,
               color: on ? Colors.white : DT.textTertiary,
             ),
@@ -307,7 +307,7 @@ class _SlotRow extends StatelessWidget {
               Text(
                 label,
                 style: GoogleFonts.manrope(
-                  fontSize: 10.5,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                   color: DT.textTertiary,
                 ),
@@ -315,7 +315,7 @@ class _SlotRow extends StatelessWidget {
               Text(
                 formatMinutes(minutes),
                 style: GoogleFonts.manrope(
-                  fontSize: 14.5,
+                  fontSize: 15,
                   fontWeight: FontWeight.w800,
                   color: DT.text,
                 ),
@@ -339,7 +339,7 @@ class _SlotRow extends StatelessWidget {
               child: Text(
                 'Open 24 hours',
                 style: GoogleFonts.manrope(
-                  fontSize: 14.5,
+                  fontSize: 15,
                   fontWeight: FontWeight.w800,
                   color: DT.catMakan,
                 ),

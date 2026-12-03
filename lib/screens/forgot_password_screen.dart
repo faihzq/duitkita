@@ -73,7 +73,6 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                     : 'Enter the email linked to your DuitKita account.',
             leading: IconButton(
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
               icon: const Icon(
                 Icons.arrow_back_rounded,
                 color: Colors.white,
@@ -123,10 +122,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         Center(
           child: TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            style: TextButton.styleFrom(
-              foregroundColor: DT.textSecondary,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
+            style: TextButton.styleFrom(foregroundColor: DT.textSecondary),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -240,10 +236,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         Center(
           child: TextButton(
             onPressed: () => setState(() => _emailSent = false),
-            style: TextButton.styleFrom(
-              foregroundColor: DT.textSecondary,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
+            style: TextButton.styleFrom(foregroundColor: DT.textSecondary),
             child: Text(
               'Resend email',
               style: GoogleFonts.manrope(

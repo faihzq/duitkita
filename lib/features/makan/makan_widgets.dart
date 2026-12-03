@@ -248,7 +248,7 @@ class MakanSpotCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.manrope(
-                      fontSize: 12.5,
+                      fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: DT.textSecondary,
                     ),
@@ -311,7 +311,7 @@ class MakanChip extends StatelessWidget {
             Text(
               label,
               style: GoogleFonts.manrope(
-                fontSize: 12.5,
+                fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: selected ? Colors.white : DT.text,
               ),

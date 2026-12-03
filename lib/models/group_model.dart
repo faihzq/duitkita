@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:duitkita/models/pending_invite.dart';
 
 class GroupModel {
   final String id;
@@ -22,7 +23,13 @@ class GroupModel {
   final String? iconUrl; // uploaded photo (Storage URL)
   final double
   goalAmount; // savings target; 0 = no goal / open-ended monthly group
-  final bool isSettled; // goal reached & closed: no more monthly contributions
+  final bool isSettled;
+
+  /// People invited who have not answered yet, by user id. Read-only here:
+  /// GroupService's invite methods are the only writers, and [toMap] leaves
+  /// it out so an ordinary edit can never wipe it.
+  final Map<String, PendingInvite>
+  invites; // goal reached & closed: no more monthly contributions
 
   GroupModel({
     required this.id,
@@ -45,6 +52,7 @@ class GroupModel {
     this.iconUrl,
     this.goalAmount = 0.0,
     this.isSettled = false,
+    this.invites = const {},
   });
 
   factory GroupModel.fromMap(Map<String, dynamic> data, String id) {
@@ -75,6 +83,7 @@ class GroupModel {
       iconUrl: data['iconUrl'],
       goalAmount: (data['goalAmount'] ?? 0.0).toDouble(),
       isSettled: data['isSettled'] ?? false,
+      invites: PendingInvite.mapFrom(data['invites']),
     );
   }
 
@@ -141,6 +150,7 @@ class GroupModel {
       iconUrl: iconUrl ?? this.iconUrl,
       goalAmount: goalAmount ?? this.goalAmount,
       isSettled: isSettled ?? this.isSettled,
+      invites: invites,
     );
   }
 }
