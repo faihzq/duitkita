@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/text_stress.dart';
 import 'package:duitkita/features/trips/stop_detail_screen.dart';
 import 'package:duitkita/models/itinerary_stop.dart';
 import 'package:duitkita/models/trip_model.dart';
@@ -52,7 +54,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('renders the stop', (tester) async {
+  testScreen('renders the stop', (tester) async {
     await pump(tester);
 
     expect(find.text('Ferry to Langkawi'), findsOneWidget);
@@ -62,7 +64,7 @@ void main() {
     expect(find.text('10:00 AM'), findsOneWidget);
   });
 
-  testWidgets('shows the leg estimate', (tester) async {
+  testScreen('shows the leg estimate', (tester) async {
     await pump(tester);
 
     expect(find.text('~1 h 15 · 45 km'), findsOneWidget);
@@ -70,7 +72,7 @@ void main() {
 
   // "Open in Maps" was collapsing to "O…" because its Expanded was left at the
   // default flex of 1 against the Directions button's 6.
-  testWidgets('footer buttons split 5:6, leaving both labels readable',
+  testScreen('footer buttons split 5:6, leaving both labels readable',
       (tester) async {
     await pump(tester);
 
@@ -96,7 +98,7 @@ void main() {
   // The fake auth controller reports no signed-in user, so nobody in these
   // tests is the organiser. Rules enforce this server-side; the UI must not
   // offer an action that would be rejected.
-  testWidgets('hides edit and delete from anyone but the organiser',
+  testScreen('hides edit and delete from anyone but the organiser',
       (tester) async {
     await pump(tester);
 
@@ -104,7 +106,7 @@ void main() {
     expect(find.byIcon(Icons.delete_outline_rounded), findsNothing);
   });
 
-  testWidgets('still shows the place and both map actions', (tester) async {
+  testScreen('still shows the place and both map actions', (tester) async {
     await pump(tester);
 
     // Read access is unaffected — only editing is restricted.
@@ -112,13 +114,16 @@ void main() {
     expect(find.text('Directions'), findsOneWidget);
   });
 
-  testWidgets('falls back to generic copy when the stop has no about text',
+  testScreen('falls back to generic copy when the stop has no about text',
       (tester) async {
     await pump(tester);
 
+    const copy =
+        'A leg of the journey — open the map to navigate and gauge drive time.';
+    // Below the fold with a large font, and the list builds lazily.
+    await scrollIntoView(tester, find.text(copy));
     expect(
-      find.text(
-          'A leg of the journey — open the map to navigate and gauge drive time.'),
+      find.text(copy),
       findsOneWidget,
     );
   });

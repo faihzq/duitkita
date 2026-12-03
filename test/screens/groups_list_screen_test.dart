@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/text_stress.dart';
 import 'package:duitkita/features/groups/groups_list_screen.dart';
 import 'package:duitkita/models/group_model.dart';
 import 'package:duitkita/services/group_service.dart';
@@ -50,7 +52,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a settled group shows its goal, not "Not paid"', (tester) async {
+  testScreen('a settled group shows its goal, not "Not paid"', (tester) async {
     await pump(tester, 'uid-1');
 
     expect(find.text('Goal reached'), findsOneWidget);
@@ -59,7 +61,7 @@ void main() {
     expect(find.text('0/2 paid'), findsOneWidget);
   });
 
-  testWidgets('the Not paid filter leaves settled groups out', (tester) async {
+  testScreen('the Not paid filter leaves settled groups out', (tester) async {
     await pump(tester, 'uid-1');
 
     await tester.tap(find.text('Not paid').first);
@@ -69,9 +71,12 @@ void main() {
     expect(find.text('Langkawi'), findsNothing);
   });
 
-  testWidgets('the Paid filter includes settled groups', (tester) async {
+  testScreen('the Paid filter includes settled groups', (tester) async {
     await pump(tester, 'uid-1');
 
+    // The filter chips scroll sideways; with a large font "Paid" starts
+    // off the edge.
+    await scrollIntoView(tester, find.text('Paid'), axis: Axis.horizontal);
     await tester.tap(find.text('Paid'));
     await tester.pumpAndSettle();
 

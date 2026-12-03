@@ -427,11 +427,16 @@ class _GroupCard extends ConsumerWidget {
 
                   const SizedBox(height: 10),
 
+                  // The info rows below are Wraps, not Rows: with a large
+                  // font their parts move onto a second line instead of
+                  // running off the card.
                   if (settled)
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         const _StatusPill(status: 'settled'),
-                        const SizedBox(width: 8),
                         Text(
                           '$memberCount members',
                           style: GoogleFonts.manrope(
@@ -444,48 +449,56 @@ class _GroupCard extends ConsumerWidget {
                     )
                   else if (isMonthly) ...[
                     // X/Y paid + amount/mo
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Text(
-                              '$paidCount/$memberCount paid',
-                              style: GoogleFonts.manrope(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: DT.textSecondary,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            _StatusPill(status: status),
-                          ],
-                        ),
-                        RichText(
-                          text: TextSpan(
+                    // Full width so spaceBetween still pins the amount right.
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        runSpacing: 4,
+                        children: [
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              TextSpan(
-                                text:
-                                    'RM${(group.monthlyAmount as double).toStringAsFixed(0)}',
+                              Text(
+                                '$paidCount/$memberCount paid',
                                 style: GoogleFonts.manrope(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w800,
-                                  color: DT.text,
-                                  letterSpacing: -0.2,
-                                ),
-                              ),
-                              TextSpan(
-                                text: '/mo',
-                                style: GoogleFonts.manrope(
-                                  fontSize: 10,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: DT.textTertiary,
+                                  color: DT.textSecondary,
                                 ),
                               ),
+                              _StatusPill(status: status),
                             ],
                           ),
-                        ),
-                      ],
+                          RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text:
+                                      'RM${(group.monthlyAmount as double).toStringAsFixed(0)}',
+                                  style: GoogleFonts.manrope(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: DT.text,
+                                    letterSpacing: -0.2,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: '/mo',
+                                  style: GoogleFonts.manrope(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w600,
+                                    color: DT.textTertiary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 6),
                     // Progress bar
@@ -500,7 +513,10 @@ class _GroupCard extends ConsumerWidget {
                     ),
                   ] else ...[
                     // One-off group
-                    Row(
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -520,7 +536,6 @@ class _GroupCard extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 8),
                         Text(
                           '$memberCount members',
                           style: GoogleFonts.manrope(

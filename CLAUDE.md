@@ -21,6 +21,10 @@ flutter analyze
 # Tests
 flutter test
 flutter test test/widget_test.dart  # single file
+# Screen tests (test/screens/) use testScreen() from test/helpers/text_stress.dart,
+# not testWidgets: each runs as written, then on a 360×640 phone at 1.3× and 2.0×
+# system font, so any text overflow fails. Use scrollIntoView() before tapping or
+# expecting anything that large text may push below the fold.
 
 # Security rules tests (Firestore + Storage emulators; needs Java + firebase CLI)
 cd rules_tests && npm install && npm run emulate

@@ -404,7 +404,10 @@ class _AddStopScreenState extends ConsumerState<AddStopScreen> {
                   TripField(
                     label: 'Day',
                     child: SizedBox(
-                      height: 56,
+                      // A sideways list needs a fixed height, so it follows
+                      // the system font size: 18 of padding plus two lines
+                      // of text. 56 at the default size.
+                      height: 22 + MediaQuery.textScalerOf(context).scale(34),
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: widget.trip.dayCount,
@@ -684,9 +687,16 @@ class _AddStopScreenState extends ConsumerState<AddStopScreen> {
                               radius: 13,
                               strokeWidth: 1.5,
                             ),
+                            // A minimum height, and a label that wraps: with
+                            // a large font the button grows rather than
+                            // clipping its text.
                             child: Container(
-                              height: 46,
+                              constraints: const BoxConstraints(minHeight: 46),
                               width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: DS.md,
+                                vertical: DS.sm,
+                              ),
                               decoration: BoxDecoration(
                                 color: DT.surface,
                                 borderRadius: BorderRadius.circular(13),
@@ -700,12 +710,15 @@ class _AddStopScreenState extends ConsumerState<AddStopScreen> {
                                     color: DT.textSecondary,
                                   ),
                                   const SizedBox(width: 7),
-                                  Text(
-                                    'Attach a ticket',
-                                    style: GoogleFonts.manrope(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: DT.textSecondary,
+                                  Flexible(
+                                    child: Text(
+                                      'Attach a ticket',
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.manrope(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: DT.textSecondary,
+                                      ),
                                     ),
                                   ),
                                 ],

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/text_stress.dart';
 import 'package:duitkita/features/trips/import_itinerary_screen.dart';
 import 'package:duitkita/models/trip_model.dart';
 
@@ -37,14 +39,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('opens on the paste step', (tester) async {
+  testScreen('opens on the paste step', (tester) async {
     await pump(tester);
 
     expect(find.text('Paste itinerary'), findsOneWidget);
     expect(find.text('Read itinerary'), findsOneWidget);
   });
 
-  testWidgets('parses a paste into a reviewable list', (tester) async {
+  testScreen('parses a paste into a reviewable list', (tester) async {
     await pump(tester);
     await paste(tester, 'Day 1\n10:00 AM Ferry to Langkawi\n1:00 PM Cable Car');
 
@@ -54,7 +56,7 @@ void main() {
     expect(find.text('Add 2 stops'), findsOneWidget);
   });
 
-  testWidgets('groups the preview by day with real dates', (tester) async {
+  testScreen('groups the preview by day with real dates', (tester) async {
     await pump(tester);
     await paste(tester, 'Day 1\n10:00 AM Ferry\nDay 2\n9:00 AM Breakfast');
 
@@ -62,7 +64,7 @@ void main() {
     expect(find.textContaining('Day 2 · Sun, 9 Aug'), findsOneWidget);
   });
 
-  testWidgets('warns about lines with no time rather than dropping them',
+  testScreen('warns about lines with no time rather than dropping them',
       (tester) async {
     await pump(tester);
     await paste(tester, '10:00 AM Ferry\nremember sunscreen');
@@ -72,7 +74,7 @@ void main() {
   });
 
   // Stops past the last day would sit behind day tabs that do not exist.
-  testWidgets('warns about stops beyond the end of the trip', (tester) async {
+  testScreen('warns about stops beyond the end of the trip', (tester) async {
     await pump(tester);
     await paste(tester, 'Day 4\n10:00 AM Too far');
 
@@ -80,7 +82,7 @@ void main() {
     expect(find.text('Nothing to import'), findsOneWidget);
   });
 
-  testWidgets('refuses a paste with no times at all', (tester) async {
+  testScreen('refuses a paste with no times at all', (tester) async {
     await pump(tester);
     await tester.enterText(find.byType(TextField).first, 'just some notes');
     await tester.pumpAndSettle();
@@ -99,7 +101,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('back from review returns to the paste step', (tester) async {
+  testScreen('back from review returns to the paste step', (tester) async {
     await pump(tester);
     await paste(tester, '10:00 AM Ferry');
 

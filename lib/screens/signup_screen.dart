@@ -245,8 +245,11 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   const SizedBox(height: DS.lg),
 
                   if (_step == 1)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    // Wrap, not Row: with a large font the link moves onto
+                    // its own line instead of running off the screen.
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         Text(
                           'Already have an account?',

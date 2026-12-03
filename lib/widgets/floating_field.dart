@@ -233,18 +233,30 @@ class _FloatingFieldState extends State<FloatingField> {
             const SizedBox(height: 5),
             Padding(
               padding: const EdgeInsets.only(left: 6),
+              // The message wraps: a long error must be read in full, never
+              // clipped off the edge of a narrow phone.
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (hasError) ...[
-                    const Icon(Icons.error_outline, size: 12, color: DT.danger),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 2),
+                      child: Icon(
+                        Icons.error_outline,
+                        size: 12,
+                        color: DT.danger,
+                      ),
+                    ),
                     const SizedBox(width: 4),
                   ],
-                  Text(
-                    hasError ? widget.error! : widget.helper!,
-                    style: GoogleFonts.manrope(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: hasError ? DT.danger : DT.textTertiary,
+                  Flexible(
+                    child: Text(
+                      hasError ? widget.error! : widget.helper!,
+                      style: GoogleFonts.manrope(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: hasError ? DT.danger : DT.textTertiary,
+                      ),
                     ),
                   ),
                 ],

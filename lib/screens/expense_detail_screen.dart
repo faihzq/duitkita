@@ -331,13 +331,21 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                                   color: DT.danger,
                                 ),
                                 const SizedBox(width: 6),
-                                Text(
-                                  'Delete request',
-                                  style: GoogleFonts.manrope(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: DT.danger,
-                                    letterSpacing: -0.2,
+                                // Shrinks to fit rather than overflowing the
+                                // button at the largest system font sizes.
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      'Delete request',
+                                      maxLines: 1,
+                                      style: GoogleFonts.manrope(
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: DT.danger,
+                                        letterSpacing: -0.2,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -395,13 +403,20 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                                     color: DT.danger,
                                   ),
                                   const SizedBox(width: 6),
-                                  Text(
-                                    'Reject',
-                                    style: GoogleFonts.manrope(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
-                                      color: DT.danger,
-                                      letterSpacing: -0.2,
+                                  // Same as Approve: shrink, never overflow.
+                                  Flexible(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        'Reject',
+                                        maxLines: 1,
+                                        style: GoogleFonts.manrope(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w800,
+                                          color: DT.danger,
+                                          letterSpacing: -0.2,
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -1158,37 +1173,33 @@ class _HeroCard extends StatelessWidget {
             decoration: const BoxDecoration(
               border: Border(top: BorderSide(color: DT.border)),
             ),
-            child: Row(
+            // Wrap: with a large font the time drops below the date rather
+            // than running off the card.
+            child: Wrap(
+              spacing: 14,
+              runSpacing: 4,
               children: [
-                const Icon(
-                  Icons.calendar_today_outlined,
-                  size: 13,
-                  color: DT.textSecondary,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  _fmtDate(expense.createdAt),
-                  style: GoogleFonts.manrope(
-                    fontSize: 11,
-                    color: DT.textSecondary,
-                    fontWeight: FontWeight.w600,
+                for (final (icon, label) in [
+                  (Icons.calendar_today_outlined, _fmtDate(expense.createdAt)),
+                  (Icons.access_time_outlined, _fmtTime(expense.createdAt)),
+                ])
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: 13, color: DT.textSecondary),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          label,
+                          style: GoogleFonts.manrope(
+                            fontSize: 11,
+                            color: DT.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 14),
-                const Icon(
-                  Icons.access_time_outlined,
-                  size: 13,
-                  color: DT.textSecondary,
-                ),
-                const SizedBox(width: 4),
-                Text(
-                  _fmtTime(expense.createdAt),
-                  style: GoogleFonts.manrope(
-                    fontSize: 11,
-                    color: DT.textSecondary,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
               ],
             ),
           ),
@@ -1513,12 +1524,14 @@ class _ReceiptCard extends StatelessWidget {
                     children: [
                       const Icon(Icons.check, size: 10, color: DT.success),
                       const SizedBox(width: 4),
-                      Text(
-                        'Receipt attached',
-                        style: GoogleFonts.manrope(
-                          fontSize: 10,
-                          fontWeight: FontWeight.w700,
-                          color: DT.success,
+                      Flexible(
+                        child: Text(
+                          'Receipt attached',
+                          style: GoogleFonts.manrope(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: DT.success,
+                          ),
                         ),
                       ),
                     ],

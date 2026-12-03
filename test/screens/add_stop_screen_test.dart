@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/text_stress.dart';
 import 'package:duitkita/features/trips/add_stop_screen.dart';
+import 'package:duitkita/features/trips/trip_widgets.dart';
 import 'package:duitkita/models/itinerary_stop.dart';
 import 'package:duitkita/models/trip_model.dart';
 import 'package:duitkita/services/trip_service.dart';
@@ -52,13 +55,13 @@ void main() {
   }
 
   group('default time', () {
-    testWidgets('falls back to 9:00 AM on an empty day', (tester) async {
+    testScreen('falls back to 9:00 AM on an empty day', (tester) async {
       await pump(tester, stops: []);
 
       expect(find.text('9:00 AM'), findsOneWidget);
     });
 
-    testWidgets('starts 30 minutes after the day\'s last stop', (tester) async {
+    testScreen('starts 30 minutes after the day\'s last stop', (tester) async {
       await pump(tester, day: 3, stops: [
         stop('a', 3, '6:01 AM'),
         stop('b', 3, '6:30 PM'),
@@ -69,7 +72,7 @@ void main() {
       expect(find.text('7:00 PM'), findsOneWidget);
     });
 
-    testWidgets('ignores stops on other days', (tester) async {
+    testScreen('ignores stops on other days', (tester) async {
       await pump(tester, day: 2, stops: [
         stop('a', 1, '11:00 PM'),
         stop('b', 2, '8:00 AM'),
@@ -79,14 +82,14 @@ void main() {
       expect(find.text('8:30 AM'), findsOneWidget);
     });
 
-    testWidgets('clamps at 23:59 instead of rolling past midnight',
+    testScreen('clamps at 23:59 instead of rolling past midnight',
         (tester) async {
       await pump(tester, day: 1, stops: [stop('a', 1, '11:50 PM')]);
 
       expect(find.text('11:59 PM'), findsOneWidget);
     });
 
-    testWidgets('re-defaults when the day chip changes', (tester) async {
+    testScreen('re-defaults when the day chip changes', (tester) async {
       await pump(tester, day: 1, stops: [
         stop('a', 1, '8:00 AM'),
         stop('b', 2, '4:00 PM'),
@@ -101,7 +104,7 @@ void main() {
       expect(find.text('8:30 AM'), findsNothing);
     });
 
-    testWidgets('stops re-defaulting once the user picks a time',
+    testScreen('stops re-defaulting once the user picks a time',
         (tester) async {
       await pump(tester, day: 1, stops: [
         stop('a', 1, '8:00 AM'),
@@ -123,7 +126,7 @@ void main() {
       expect(find.text('4:30 PM'), findsNothing);
     });
 
-    testWidgets('editing keeps the stop\'s own time', (tester) async {
+    testScreen('editing keeps the stop\'s own time', (tester) async {
       await pump(
         tester,
         day: 1,
@@ -138,47 +141,69 @@ void main() {
   });
 
   group('map link', () {
-    // Fields in order: title, place, mapUrl, legMins, legKm, note, about.
-    Finder mapUrlField() => find.byType(TextField).at(2);
+    // Fields are found by their label, not their position: the form is a lazy
+    // list, so after scrolling the fields above the screen are gone and
+    // "the third TextField" is a different field.
+    Finder fieldLabelled(String label) => find.descendant(
+      of: find.byWidgetPredicate((w) => w is TripField && w.label == label),
+      matching: find.byType(TextField),
+    );
+    Finder mapUrlField() => fieldLabelled('Map link (optional)');
+    Finder placeField() => fieldLabelled('Place');
 
-    testWidgets('offers no resolve button until a Maps link is pasted',
+    // With a large font the link field is below the fold and not yet built.
+    Future<Finder> showMapUrlField(WidgetTester tester) async {
+      await scrollIntoView(tester, find.text('Map link (optional)'));
+      return mapUrlField();
+    }
+
+    testScreen('offers no resolve button until a Maps link is pasted',
         (tester) async {
       await pump(tester, stops: []);
 
       expect(find.text('Use exact location from this link'), findsNothing);
 
-      await tester.enterText(mapUrlField(), 'Jeti Kuala Perlis');
+      await tester.enterText(await showMapUrlField(tester), 'Jeti Kuala Perlis');
       await tester.pumpAndSettle();
       expect(find.text('Use exact location from this link'), findsNothing);
     });
 
-    testWidgets('offers to resolve once the text is a Maps link',
+    testScreen('offers to resolve once the text is a Maps link',
         (tester) async {
       await pump(tester, stops: []);
 
-      await tester.enterText(mapUrlField(), 'https://maps.app.goo.gl/AbCdEf');
+      await tester.enterText(await showMapUrlField(tester), 'https://maps.app.goo.gl/AbCdEf');
       await tester.pumpAndSettle();
 
+      await scrollIntoView(
+        tester,
+        find.text('Use exact location from this link'),
+      );
       expect(find.text('Use exact location from this link'), findsOneWidget);
     });
 
-    testWidgets('fills Place with coordinates the link already carries',
+    testScreen('fills Place with coordinates the link already carries',
         (tester) async {
       await pump(tester, stops: []);
 
       await tester.enterText(
-        mapUrlField(),
+        await showMapUrlField(tester),
         'https://www.google.com/maps/place/X/@5.4239,100.2685,17z',
       );
       await tester.pumpAndSettle();
+      await scrollIntoView(
+        tester,
+        find.text('Use exact location from this link'),
+      );
       await tester.tap(find.text('Use exact location from this link'));
       await tester.pumpAndSettle();
 
-      final place = tester.widget<TextField>(find.byType(TextField).at(1));
+      await scrollIntoView(tester, find.text('Place'));
+      final place = tester.widget<TextField>(placeField());
       expect(place.controller?.text, '5.4239,100.2685');
     });
 
-    testWidgets('loads an existing link when editing', (tester) async {
+    testScreen('loads an existing link when editing', (tester) async {
       await pump(
         tester,
         stops: [],
@@ -191,7 +216,7 @@ void main() {
         ),
       );
 
-      final field = tester.widget<TextField>(mapUrlField());
+      final field = tester.widget<TextField>(await showMapUrlField(tester));
       expect(field.controller?.text, 'https://maps.app.goo.gl/Saved');
     });
   });
@@ -201,12 +226,19 @@ void main() {
     /// build off-screen children — without this every assertion below would
     /// pass or fail for the wrong reason.
     Future<void> scrollToDriveField(WidgetTester tester) async {
+      // By the field's label, not a fixed distance: with a large font the
+      // form is much taller. Then a little further, so the hint under the
+      // field (where the stop names appear) is on screen too.
+      await scrollIntoView(
+        tester,
+        find.text('Drive from the previous stop (optional)'),
+      );
       // .first is the form; the day chip strip is a second, horizontal ListView.
-      await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+      await tester.drag(find.byType(ListView).first, const Offset(0, -150));
       await tester.pumpAndSettle();
     }
 
-    testWidgets('is hidden when nothing earlier in the day is mappable',
+    testScreen('is hidden when nothing earlier in the day is mappable',
         (tester) async {
       await pump(tester, day: 1, stops: []);
 
@@ -216,7 +248,7 @@ void main() {
       expect(find.textContaining('Add a place first'), findsNothing);
     });
 
-    testWidgets('names the stop it measures from', (tester) async {
+    testScreen('names the stop it measures from', (tester) async {
       await pump(tester, day: 1, stops: [
         stop('a', 1, '8:00 AM', place: 'Kajang'),
       ]);
@@ -227,7 +259,7 @@ void main() {
       expect(find.textContaining('Stop a'), findsOneWidget);
     });
 
-    testWidgets('enables once this stop has a place', (tester) async {
+    testScreen('enables once this stop has a place', (tester) async {
       await pump(tester, day: 1, stops: [
         stop('a', 1, '8:00 AM', place: 'Kajang'),
       ]);
@@ -242,7 +274,7 @@ void main() {
       expect(find.textContaining('Add a place first'), findsNothing);
     });
 
-    testWidgets('measures from the latest stop before the chosen time',
+    testScreen('measures from the latest stop before the chosen time',
         (tester) async {
       await pump(tester, day: 1, stops: [
         stop('a', 1, '8:00 AM', place: 'Kajang'),
@@ -256,7 +288,7 @@ void main() {
       expect(find.textContaining('Stop a'), findsNothing);
     });
 
-    testWidgets('skips the stop being edited and looks further back',
+    testScreen('skips the stop being edited and looks further back',
         (tester) async {
       await pump(
         tester,
@@ -275,7 +307,7 @@ void main() {
       expect(find.textContaining('Stop b'), findsNothing);
     });
 
-    testWidgets('ignores stops on other days', (tester) async {
+    testScreen('ignores stops on other days', (tester) async {
       await pump(tester, day: 2, stops: [
         stop('a', 1, '8:00 AM', place: 'Kajang'),
       ]);

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/text_stress.dart';
+
 import 'package:duitkita/screens/forgot_password_screen.dart';
 
 import '../helpers/fake_auth.dart';
@@ -19,29 +21,31 @@ void main() {
   }
 
   Future<void> tapSend(WidgetTester tester) async {
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Send reset link'));
+    final send = find.widgetWithText(ElevatedButton, 'Send reset link');
+    await scrollIntoView(tester, send);
+    await tester.tap(send);
     await tester.pump();
   }
 
   // ── Rendering ─────────────────────────────────────────────────────────────
 
   group('ForgotPasswordScreen — rendering', () {
-    testWidgets('shows reset-password heading', (tester) async {
+    testScreen('shows reset-password heading', (tester) async {
       await pumpForgotPassword(tester);
       expect(find.text('Reset password'), findsOneWidget);
     });
 
-    testWidgets('shows email field', (tester) async {
+    testScreen('shows email field', (tester) async {
       await pumpForgotPassword(tester);
       expect(find.byType(TextField), findsOneWidget);
     });
 
-    testWidgets('shows send-reset-link button', (tester) async {
+    testScreen('shows send-reset-link button', (tester) async {
       await pumpForgotPassword(tester);
       expect(find.widgetWithText(ElevatedButton, 'Send reset link'), findsOneWidget);
     });
 
-    testWidgets('shows back-to-sign-in link', (tester) async {
+    testScreen('shows back-to-sign-in link', (tester) async {
       await pumpForgotPassword(tester);
       expect(find.text('Back to sign in'), findsWidgets);
     });
@@ -50,21 +54,21 @@ void main() {
   // ── Validation ────────────────────────────────────────────────────────────
 
   group('ForgotPasswordScreen — validation', () {
-    testWidgets('shows email error when submitted with empty email',
+    testScreen('shows email error when submitted with empty email',
         (tester) async {
       await pumpForgotPassword(tester);
       await tapSend(tester);
       expect(find.text('Please enter a valid email'), findsOneWidget);
     });
 
-    testWidgets('shows email error for malformed email', (tester) async {
+    testScreen('shows email error for malformed email', (tester) async {
       await pumpForgotPassword(tester);
       await enterEmail(tester, 'notvalid');
       await tapSend(tester);
       expect(find.text('Please enter a valid email'), findsOneWidget);
     });
 
-    testWidgets('clears email error when user types a valid email',
+    testScreen('clears email error when user types a valid email',
         (tester) async {
       await pumpForgotPassword(tester);
       await tapSend(tester);
@@ -74,7 +78,7 @@ void main() {
       expect(find.text('Please enter a valid email'), findsNothing);
     });
 
-    testWidgets('no email error shown before first submit', (tester) async {
+    testScreen('no email error shown before first submit', (tester) async {
       await pumpForgotPassword(tester);
       expect(find.text('Please enter a valid email'), findsNothing);
     });
@@ -83,7 +87,7 @@ void main() {
   // ── Success state ─────────────────────────────────────────────────────────
 
   group('ForgotPasswordScreen — success state', () {
-    testWidgets('shows confirmation view after successful reset', (tester) async {
+    testScreen('shows confirmation view after successful reset', (tester) async {
       await pumpForgotPassword(tester, forgotPasswordSucceeds: true);
       await enterEmail(tester, 'user@example.com');
       await tapSend(tester);
@@ -100,13 +104,14 @@ void main() {
       expect(find.text('Resend email'), findsOneWidget);
     });
 
-    testWidgets('shows form again after tapping resend', (tester) async {
+    testScreen('shows form again after tapping resend', (tester) async {
       await pumpForgotPassword(tester, forgotPasswordSucceeds: true);
       await enterEmail(tester, 'user@example.com');
       await tapSend(tester);
       await tester.pumpAndSettle();
 
       expect(find.text('Check your inbox'), findsOneWidget);
+      await scrollIntoView(tester, find.text('Resend email'));
       await tester.tap(find.text('Resend email'));
       await tester.pump();
 
@@ -118,7 +123,7 @@ void main() {
   // ── Loading state ─────────────────────────────────────────────────────────
 
   group('ForgotPasswordScreen — loading state', () {
-    testWidgets('shows loading spinner while request is in flight', (tester) async {
+    testScreen('shows loading spinner while request is in flight', (tester) async {
       // We can only observe this if the reset call is slow; the fake is
       // instant, so we tap and pump once (before pumpAndSettle) to catch
       // the frame where loading=true.

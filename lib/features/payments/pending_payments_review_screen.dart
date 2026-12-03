@@ -1293,44 +1293,29 @@ class _PaymentCard extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(vertical: DS.sm),
               ),
 
-              // Quick actions
+              // Quick actions. Two separate tinted buttons, each at least
+              // 48dp tall with a gap between: these decide money, so a thumb
+              // must never land on the wrong one. Colours match the review
+              // footer on the expense detail screen.
               Row(
                 children: [
                   Expanded(
-                    child: TextButton.icon(
+                    child: _QuickActionButton(
+                      label: 'Reject',
+                      icon: Icons.close_rounded,
+                      foreground: DT.danger,
+                      background: DT.dangerSoft,
                       onPressed: onReject,
-                      icon: const Icon(Icons.close_rounded, size: 14),
-                      label: Text(
-                        'Reject',
-                        style: GoogleFonts.manrope(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      style: TextButton.styleFrom(
-                        foregroundColor: DT.danger,
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
                     ),
                   ),
-                  Container(width: 1, height: 18, color: DT.border),
+                  const SizedBox(width: DS.sm),
                   Expanded(
-                    child: TextButton.icon(
+                    child: _QuickActionButton(
+                      label: 'Approve',
+                      icon: Icons.check_rounded,
+                      foreground: DT.accentDeep,
+                      background: DT.accentSoft,
                       onPressed: onApprove,
-                      icon: const Icon(Icons.check_rounded, size: 14),
-                      label: Text(
-                        'Approve',
-                        style: GoogleFonts.manrope(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      style: TextButton.styleFrom(
-                        foregroundColor: DT.success,
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
                     ),
                   ),
                 ],
@@ -1344,6 +1329,58 @@ class _PaymentCard extends StatelessWidget {
 }
 
 // ─── Empty state ──────────────────────────────────────────────────────────────
+
+/// Approve / Reject on a pending payment card: full tap height (48dp), a
+/// label that shrinks rather than overflowing with a large system font.
+class _QuickActionButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final Color foreground;
+  final Color background;
+  final VoidCallback onPressed;
+
+  const _QuickActionButton({
+    required this.label,
+    required this.icon,
+    required this.foreground,
+    required this.background,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        foregroundColor: foreground,
+        backgroundColor: background,
+        minimumSize: const Size.fromHeight(48),
+        padding: const EdgeInsets.symmetric(horizontal: DS.md, vertical: DS.sm),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, size: 18),
+          const SizedBox(width: 6),
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: GoogleFonts.manrope(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _EmptyState extends StatelessWidget {
   final String label;

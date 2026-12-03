@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/text_stress.dart';
+
 import 'package:duitkita/models/expense_model.dart';
 import 'package:duitkita/models/group_member.dart';
 import 'package:duitkita/models/group_model.dart';
@@ -97,21 +99,21 @@ void main() {
   group('ExpenseDetailScreen — delete request', () {
     // Before this existed, submitting an expense was one-way: the requester
     // had no way to withdraw it short of deleting their whole account.
-    testWidgets('the requester can delete their own pending request', (
+    testScreen('the requester can delete their own pending request', (
       tester,
     ) async {
       await pump(tester, viewerUid: requesterUid);
       expect(deleteButton, findsOneWidget);
     });
 
-    testWidgets('other members do not see it', (tester) async {
+    testScreen('other members do not see it', (tester) async {
       await pump(tester, viewerUid: adminUid);
       expect(deleteButton, findsNothing);
     });
 
     // An approved expense is part of the group's accounting. Letting one member
     // erase it would leave the balance wrong for everyone else.
-    testWidgets('it disappears once the expense is approved', (tester) async {
+    testScreen('it disappears once the expense is approved', (tester) async {
       await pump(
         tester,
         viewerUid: requesterUid,
@@ -120,7 +122,7 @@ void main() {
       expect(deleteButton, findsNothing);
     });
 
-    testWidgets('a rejected request keeps its record too', (tester) async {
+    testScreen('a rejected request keeps its record too', (tester) async {
       await pump(
         tester,
         viewerUid: requesterUid,
@@ -129,7 +131,7 @@ void main() {
       expect(deleteButton, findsNothing);
     });
 
-    testWidgets('confirming is required, and names the receipt', (
+    testScreen('confirming is required, and names the receipt', (
       tester,
     ) async {
       await pump(
@@ -151,7 +153,7 @@ void main() {
       expect(find.text('Keep it'), findsOneWidget);
     });
 
-    testWidgets('no receipt, no mention of one', (tester) async {
+    testScreen('no receipt, no mention of one', (tester) async {
       await pump(tester, viewerUid: requesterUid);
 
       await tester.ensureVisible(deleteButton);

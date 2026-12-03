@@ -179,8 +179,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   const SizedBox(height: DS.xl),
                   const TrustCard(),
                   const SizedBox(height: DS.xl),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  // Wrap, not Row: with a large font the link moves onto its
+                  // own line instead of running off the screen.
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Text(
                         'New to DuitKita?',

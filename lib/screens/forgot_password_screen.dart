@@ -132,11 +132,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
               children: [
                 const Icon(Icons.arrow_back_rounded, size: 14),
                 const SizedBox(width: 4),
-                Text(
-                  'Back to sign in',
-                  style: GoogleFonts.manrope(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                Flexible(
+                  child: Text(
+                    'Back to sign in',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.manrope(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],

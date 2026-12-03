@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/text_stress.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:duitkita/features/onboarding/onboarding_screen.dart';
@@ -40,17 +42,17 @@ void main() {
   // ── First slide ───────────────────────────────────────────────────────────
 
   group('OnboardingScreen — first slide', () {
-    testWidgets('shows first slide title', (tester) async {
+    testScreen('shows first slide title', (tester) async {
       await pumpOnboarding(tester);
       expect(find.text('Track money\nwith your people'), findsOneWidget);
     });
 
-    testWidgets('shows Continue button on first slide', (tester) async {
+    testScreen('shows Continue button on first slide', (tester) async {
       await pumpOnboarding(tester);
       expect(find.widgetWithText(ElevatedButton, 'Continue'), findsOneWidget);
     });
 
-    testWidgets('does not show Get started button on first slide', (tester) async {
+    testScreen('does not show Get started button on first slide', (tester) async {
       await pumpOnboarding(tester);
       expect(find.widgetWithText(ElevatedButton, 'Get started'), findsNothing);
     });
@@ -59,13 +61,13 @@ void main() {
   // ── Navigation ────────────────────────────────────────────────────────────
 
   group('OnboardingScreen — navigation', () {
-    testWidgets('tapping Continue advances to second slide', (tester) async {
+    testScreen('tapping Continue advances to second slide', (tester) async {
       await pumpOnboarding(tester);
       await tapContinue(tester);
       expect(find.text('Never miss\na monthly payment'), findsOneWidget);
     });
 
-    testWidgets('can advance through all slides to last', (tester) async {
+    testScreen('can advance through all slides to last', (tester) async {
       await pumpOnboarding(tester);
       for (int i = 0; i < 3; i++) {
         await tapContinue(tester);
@@ -73,7 +75,7 @@ void main() {
       expect(find.text('Stay in control,\ntogether'), findsOneWidget);
     });
 
-    testWidgets('Get started button appears on last slide', (tester) async {
+    testScreen('Get started button appears on last slide', (tester) async {
       await pumpOnboarding(tester);
       for (int i = 0; i < 3; i++) {
         await tapContinue(tester);
@@ -81,7 +83,7 @@ void main() {
       expect(find.widgetWithText(ElevatedButton, 'Get started'), findsOneWidget);
     });
 
-    testWidgets('Continue button absent on last slide', (tester) async {
+    testScreen('Continue button absent on last slide', (tester) async {
       await pumpOnboarding(tester);
       for (int i = 0; i < 3; i++) {
         await tapContinue(tester);
@@ -89,7 +91,7 @@ void main() {
       expect(find.widgetWithText(ElevatedButton, 'Continue'), findsNothing);
     });
 
-    testWidgets('tapping Get started calls onDone callback', (tester) async {
+    testScreen('tapping Get started calls onDone callback', (tester) async {
       bool called = false;
       await pumpOnboarding(tester, onDone: () => called = true);
       for (int i = 0; i < 3; i++) {
@@ -104,12 +106,12 @@ void main() {
   // ── Skip ──────────────────────────────────────────────────────────────────
 
   group('OnboardingScreen — skip', () {
-    testWidgets('shows Skip button on non-last slides', (tester) async {
+    testScreen('shows Skip button on non-last slides', (tester) async {
       await pumpOnboarding(tester);
       expect(find.text('Skip'), findsOneWidget);
     });
 
-    testWidgets('tapping Skip calls onDone', (tester) async {
+    testScreen('tapping Skip calls onDone', (tester) async {
       bool called = false;
       await pumpOnboarding(tester, onDone: () => called = true);
       await tester.tap(find.text('Skip'));
@@ -117,7 +119,7 @@ void main() {
       expect(called, isTrue);
     });
 
-    testWidgets('Skip button absent on last slide', (tester) async {
+    testScreen('Skip button absent on last slide', (tester) async {
       await pumpOnboarding(tester);
       for (int i = 0; i < 3; i++) {
         await tapContinue(tester);
@@ -129,7 +131,7 @@ void main() {
   // ── Dots indicator ────────────────────────────────────────────────────────
 
   group('OnboardingScreen — page dots', () {
-    testWidgets('four animated dot containers are rendered', (tester) async {
+    testScreen('four animated dot containers are rendered', (tester) async {
       await pumpOnboarding(tester);
       // Four animated dots (one per slide) rendered by the indicator row
       expect(find.byType(AnimatedContainer), findsNWidgets(4));

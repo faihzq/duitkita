@@ -849,7 +849,10 @@ class _MatchCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: DS.sm),
+                // Both sides may wrap, so a long league name or a large font
+                // never pushes the kick-off time off the card.
                 Expanded(
+                  flex: 3,
                   child: Text(
                     match.league,
                     style: GoogleFonts.manrope(
@@ -860,12 +863,17 @@ class _MatchCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text(
-                  '$dateStr$timeStr',
-                  style: GoogleFonts.manrope(
-                    fontSize: 11,
-                    color: DT.textTertiary,
-                    fontWeight: FontWeight.w500,
+                const SizedBox(width: DS.sm),
+                Flexible(
+                  flex: 2,
+                  child: Text(
+                    '$dateStr$timeStr',
+                    textAlign: TextAlign.end,
+                    style: GoogleFonts.manrope(
+                      fontSize: 11,
+                      color: DT.textTertiary,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],

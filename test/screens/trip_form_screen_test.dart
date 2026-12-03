@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/text_stress.dart';
 import 'package:duitkita/features/trips/trip_form_screen.dart';
 import 'package:duitkita/models/itinerary_stop.dart';
 import 'package:duitkita/models/trip_model.dart';
@@ -43,7 +45,7 @@ void main() {
   }
 
   group('edit mode', () {
-    testWidgets('loads the trip into the form', (tester) async {
+    testScreen('loads the trip into the form', (tester) async {
       await pump(tester, editing: trip);
 
       expect(find.text('Edit trip'), findsOneWidget);
@@ -54,14 +56,14 @@ void main() {
       expect(find.text('14 Aug 2026'), findsOneWidget);
     });
 
-    testWidgets('saves rather than creating', (tester) async {
+    testScreen('saves rather than creating', (tester) async {
       await pump(tester, editing: trip);
 
       expect(find.text('Save changes'), findsOneWidget);
       expect(find.text('Create & add itinerary'), findsNothing);
     });
 
-    testWidgets('lists travellers so they can be removed', (tester) async {
+    testScreen('lists travellers so they can be removed', (tester) async {
       await pump(tester, editing: trip);
       await tester.drag(find.byType(ListView).first, const Offset(0, -400));
       await tester.pumpAndSettle();
@@ -70,7 +72,7 @@ void main() {
       expect(find.text('Along'), findsOneWidget);
     });
 
-    testWidgets('marks the creator as organiser and gives them no remove button',
+    testScreen('marks the creator as organiser and gives them no remove button',
         (tester) async {
       await pump(tester, editing: trip);
       await tester.drag(find.byType(ListView).first, const Offset(0, -400));
@@ -81,7 +83,7 @@ void main() {
       expect(find.byIcon(Icons.close_rounded), findsOneWidget);
     });
 
-    testWidgets('removing a traveller drops them from the list',
+    testScreen('removing a traveller drops them from the list',
         (tester) async {
       await pump(tester, editing: trip);
       await tester.drag(find.byType(ListView).first, const Offset(0, -400));
@@ -96,7 +98,7 @@ void main() {
   });
 
   group('create mode', () {
-    testWidgets('starts empty with the create CTA', (tester) async {
+    testScreen('starts empty with the create CTA', (tester) async {
       await pump(tester);
 
       expect(find.text('New trip'), findsOneWidget);
@@ -104,7 +106,7 @@ void main() {
       expect(find.text('Pick a date'), findsNWidgets(2));
     });
 
-    testWidgets('hides the traveller list until someone is added',
+    testScreen('hides the traveller list until someone is added',
         (tester) async {
       await pump(tester);
 

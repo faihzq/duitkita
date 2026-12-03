@@ -2,6 +2,8 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/text_stress.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:duitkita/features/jdt/jdt_matches_screen.dart';
@@ -54,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('offers both teams and opens on JDT', (tester) async {
+  testScreen('offers both teams and opens on JDT', (tester) async {
     await pump(tester);
 
     expect(find.text('JDT'), findsOneWidget);
@@ -63,7 +65,7 @@ void main() {
     expect(find.text("Johor Darul Ta'zim"), findsWidgets);
   });
 
-  testWidgets('switching team swaps the fixtures and the title', (
+  testScreen('switching team swaps the fixtures and the title', (
     tester,
   ) async {
     await pump(tester);
@@ -76,7 +78,7 @@ void main() {
     expect(find.text('Negeri Sembilan'), findsNothing);
   });
 
-  testWidgets('the add-match button is JDT only', (tester) async {
+  testScreen('the add-match button is JDT only', (tester) async {
     // Manual fixtures are stored for JDT alone, so offering the button on the
     // national side would write matches that never surface.
     await pump(tester);
@@ -87,7 +89,7 @@ void main() {
     expect(find.byType(FloatingActionButton), findsNothing);
   });
 
-  testWidgets('a finished match shows a date with no invented time', (
+  testScreen('a finished match shows a date with no invented time', (
     tester,
   ) async {
     await pump(tester);
@@ -99,7 +101,7 @@ void main() {
     expect(find.textContaining('00:00'), findsNothing);
   });
 
-  testWidgets('a fixture still shows its kick-off', (tester) async {
+  testScreen('a fixture still shows its kick-off', (tester) async {
     await pump(tester);
     expect(find.textContaining('21:00'), findsOneWidget);
   });

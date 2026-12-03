@@ -230,7 +230,12 @@ class StopDetailScreen extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              Row(
+                              // Wrap: with a large font the time moves under
+                              // the type chip instead of off the header.
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                crossAxisAlignment: WrapCrossAlignment.center,
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.symmetric(
@@ -252,22 +257,28 @@ class StopDetailScreen extends ConsumerWidget {
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
-                                  Icon(
-                                    Icons.schedule_outlined,
-                                    size: 14,
-                                    color: Colors.white.withValues(alpha: 0.7),
-                                  ),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    s.time,
-                                    style: GoogleFonts.manrope(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white.withValues(
-                                        alpha: 0.85,
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.schedule_outlined,
+                                        size: 14,
+                                        color: Colors.white.withValues(
+                                          alpha: 0.7,
+                                        ),
                                       ),
-                                    ),
+                                      const SizedBox(width: 5),
+                                      Text(
+                                        s.time,
+                                        style: GoogleFonts.manrope(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: Colors.white.withValues(
+                                            alpha: 0.85,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ],
                               ),
@@ -334,11 +345,18 @@ class StopDetailScreen extends ConsumerWidget {
                       ),
                       if (s.hasLeg) ...[
                         const SizedBox(width: 10),
-                        LegPill(
-                          label: s.legLabel,
-                          large: true,
-                          icon: TripGlyphs.icon(
-                            s.icon == 'ferry' ? 'ferry' : 'car',
+                        // Shrinks when space is short (large fonts) so the
+                        // place name keeps its room.
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: LegPill(
+                              label: s.legLabel,
+                              large: true,
+                              icon: TripGlyphs.icon(
+                                s.icon == 'ferry' ? 'ferry' : 'car',
+                              ),
+                            ),
                           ),
                         ),
                       ],

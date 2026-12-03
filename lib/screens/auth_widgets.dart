@@ -63,13 +63,17 @@ class AuthHero extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 10),
-                      Text(
-                        'DuitKita',
-                        style: GoogleFonts.manrope(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.white,
-                          letterSpacing: -0.4,
+                      Flexible(
+                        child: Text(
+                          'DuitKita',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.manrope(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                            letterSpacing: -0.4,
+                          ),
                         ),
                       ),
                     ],
@@ -137,8 +141,10 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 54,
+    // A minimum, not a fixed height: with a large system font the label wraps
+    // and the button grows instead of clipping it.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 54),
       child: ElevatedButton(
         onPressed: (loading || !enabled) ? null : onPressed,
         style: ElevatedButton.styleFrom(
@@ -164,11 +170,14 @@ class PrimaryButton extends StatelessWidget {
                 : Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      label,
-                      style: GoogleFonts.manrope(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
+                    Flexible(
+                      child: Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.manrope(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),

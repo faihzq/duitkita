@@ -2288,6 +2288,34 @@ class _IconBtn extends StatelessWidget {
   );
 }
 
+/// One arrow of the collection card's month stepper: a 44dp tap target with a
+/// tooltip, so screen readers announce it too.
+class _MonthStepButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final Color color;
+  final VoidCallback onPressed;
+
+  const _MonthStepButton({
+    required this.icon,
+    required this.tooltip,
+    required this.color,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    onPressed: onPressed,
+    tooltip: tooltip,
+    icon: Icon(icon, size: 20, color: color),
+    padding: EdgeInsets.zero,
+    constraints: const BoxConstraints.tightFor(width: 44, height: 44),
+    style: IconButton.styleFrom(
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+    ),
+  );
+}
+
 class _GroupAvatar extends StatelessWidget {
   final String? iconEmoji;
   final String? iconUrl;
@@ -2465,53 +2493,60 @@ class _CollectionHero extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                hasFund ? 'COLLECTED THIS MONTH' : 'TRIP FUND',
-                style: GoogleFonts.manrope(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: white55,
-                  letterSpacing: 0.5,
+              Flexible(
+                child: Text(
+                  hasFund ? 'COLLECTED THIS MONTH' : 'TRIP FUND',
+                  style: GoogleFonts.manrope(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: white55,
+                    letterSpacing: 0.5,
+                  ),
                 ),
               ),
+              const SizedBox(width: DS.sm),
+              // Month stepper. Each part is a 44dp tap target: these are
+              // tapped constantly, and the bare 18px arrows were easy to miss.
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(999),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    GestureDetector(
-                      onTap: onPrevMonth,
-                      child: Icon(
-                        Icons.chevron_left_rounded,
-                        size: 18,
-                        color: white70,
-                      ),
+                    _MonthStepButton(
+                      icon: Icons.chevron_left_rounded,
+                      tooltip: 'Previous month',
+                      color: white70,
+                      onPressed: onPrevMonth,
                     ),
                     GestureDetector(
                       onTap: onPickMonth,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Text(
-                          '${_kMonths[selectedMonth - 1].substring(0, 3)} $selectedYear',
-                          style: GoogleFonts.manrope(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: white,
+                      behavior: HitTestBehavior.opaque,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 44),
+                        child: Center(
+                          widthFactor: 1,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Text(
+                              '${_kMonths[selectedMonth - 1].substring(0, 3)} $selectedYear',
+                              style: GoogleFonts.manrope(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
+                                color: white,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                    GestureDetector(
-                      onTap: onNextMonth,
-                      child: Icon(
-                        Icons.chevron_right_rounded,
-                        size: 18,
-                        color: white70,
-                      ),
+                    _MonthStepButton(
+                      icon: Icons.chevron_right_rounded,
+                      tooltip: 'Next month',
+                      color: white70,
+                      onPressed: onNextMonth,
                     ),
                   ],
                 ),
