@@ -292,14 +292,26 @@ class _DebtsListScreenState extends ConsumerState<DebtsListScreen> {
                         _Filter.bills => d.isBill,
                       };
                     }).toList();
-                // Unpaid (this month) sort to the top.
                 bool paidThisMonth(DebtModel d) =>
                     ref.watch(debtMonthPaidProvider(d.id)).valueOrNull ?? false;
-                active.sort((a, b) {
-                  final ap = paidThisMonth(a), bp = paidThisMonth(b);
-                  if (ap == bp) return 0;
-                  return ap ? 1 : -1;
-                });
+                if (_filter == _Filter.bills) {
+                  // Closest due date on top: overdue and soonest-due unpaid
+                  // bills first; once paid, a bill moves to next month's date.
+                  active.sort(
+                    (a, b) => DebtModel.compareByNextDue(
+                      a,
+                      b,
+                      paidThisMonth: paidThisMonth,
+                    ),
+                  );
+                } else {
+                  // Unpaid (this month) sort to the top.
+                  active.sort((a, b) {
+                    final ap = paidThisMonth(a), bp = paidThisMonth(b);
+                    if (ap == bp) return 0;
+                    return ap ? 1 : -1;
+                  });
+                }
                 final completed =
                     debts.where((d) {
                       if (d.isActive) return false;

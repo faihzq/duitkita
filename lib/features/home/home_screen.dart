@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:duitkita/config/design_tokens.dart';
 import 'package:duitkita/config/app_theme.dart';
 import 'package:duitkita/controllers/auth_controller.dart';
+import 'package:duitkita/models/debt_model.dart';
 import 'package:duitkita/services/profile_service.dart';
 import 'package:duitkita/services/group_service.dart';
 import 'package:duitkita/services/payment_service.dart';
@@ -1322,25 +1323,30 @@ class _UpNextSection extends ConsumerWidget {
       }
     }
 
-    for (final b in debts.where((d) => d.isBill).take(2)) {
-      if (items.length >= 3) break;
-      final paid = ref.watch(debtMonthPaidProvider(b.id)).valueOrNull ?? false;
-      if (!paid) {
-        items.add(
-          _UpNextItemData(
-            icon: Icons.receipt_outlined,
-            iconBg: DT.catBillsSoft,
-            iconColor: DT.catBills,
-            title: b.title,
-            subtitle: 'Bill · due this month',
-            amount: b.monthlyPayment,
-            ctaLabel: 'Pay',
-            muted: false,
-            soon: items.isEmpty,
-            onTap: () => onTabChange?.call(2),
-          ),
+    // The two unpaid bills due soonest (overdue first), matching the order of
+    // the Bills list.
+    bool billPaid(DebtModel b) =>
+        ref.watch(debtMonthPaidProvider(b.id)).valueOrNull ?? false;
+    final dueBills =
+        debts.where((d) => d.isBill && !billPaid(d)).toList()..sort(
+          (a, b) => DebtModel.compareByNextDue(a, b, paidThisMonth: billPaid),
         );
-      }
+    for (final b in dueBills.take(2)) {
+      if (items.length >= 3) break;
+      items.add(
+        _UpNextItemData(
+          icon: Icons.receipt_outlined,
+          iconBg: DT.catBillsSoft,
+          iconColor: DT.catBills,
+          title: b.title,
+          subtitle: 'Bill · due this month',
+          amount: b.monthlyPayment,
+          ctaLabel: 'Pay',
+          muted: false,
+          soon: items.isEmpty,
+          onTap: () => onTabChange?.call(2),
+        ),
+      );
     }
 
     if (items.isEmpty) return const SizedBox.shrink();

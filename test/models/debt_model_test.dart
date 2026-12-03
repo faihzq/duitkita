@@ -11,20 +11,19 @@ void main() {
     double monthlyPayment = 1000.0,
     double totalPaid = 3000.0,
     String type = 'debt',
-  }) =>
-      DebtModel(
-        id: 'debt-1',
-        userId: 'uid-001',
-        title: 'Car Loan',
-        creditor: 'Maybank',
-        totalAmount: totalAmount,
-        monthlyPayment: monthlyPayment,
-        totalPaid: totalPaid,
-        startDate: fixedDate,
-        createdAt: fixedDate,
-        updatedAt: fixedDate,
-        type: type,
-      );
+  }) => DebtModel(
+    id: 'debt-1',
+    userId: 'uid-001',
+    title: 'Car Loan',
+    creditor: 'Maybank',
+    totalAmount: totalAmount,
+    monthlyPayment: monthlyPayment,
+    totalPaid: totalPaid,
+    startDate: fixedDate,
+    createdAt: fixedDate,
+    updatedAt: fixedDate,
+    type: type,
+  );
 
   group('DebtModel.fromMap', () {
     test('parses all fields correctly', () {
@@ -96,12 +95,20 @@ void main() {
     });
 
     test('estimatedTotalMonths = ceil(totalAmount / monthlyPayment)', () {
-      final debt = makeDebt(totalAmount: 10000, monthlyPayment: 3000, totalPaid: 0);
+      final debt = makeDebt(
+        totalAmount: 10000,
+        monthlyPayment: 3000,
+        totalPaid: 0,
+      );
       expect(debt.estimatedTotalMonths, 4); // ceil(10000/3000) = 4
     });
 
     test('monthsRemaining = ceil(remainingBalance / monthlyPayment)', () {
-      final debt = makeDebt(totalAmount: 12000, monthlyPayment: 1000, totalPaid: 3000);
+      final debt = makeDebt(
+        totalAmount: 12000,
+        monthlyPayment: 1000,
+        totalPaid: 3000,
+      );
       expect(debt.monthsRemaining, 9); // remaining = 9000, ceil(9000/1000) = 9
     });
 
@@ -127,12 +134,24 @@ void main() {
   group('DebtModel categories', () {
     test('categoriesForType returns debt categories for debt', () {
       final cats = DebtModel.categoriesForType('debt');
-      expect(cats.map((c) => c.value), containsAll(['car', 'personal', 'housing', 'education', 'other']));
+      expect(
+        cats.map((c) => c.value),
+        containsAll(['car', 'personal', 'housing', 'education', 'other']),
+      );
     });
 
     test('categoriesForType returns bill categories for bill', () {
       final cats = DebtModel.categoriesForType('bill');
-      expect(cats.map((c) => c.value), containsAll(['internet', 'phone', 'streaming', 'insurance', 'utilities']));
+      expect(
+        cats.map((c) => c.value),
+        containsAll([
+          'internet',
+          'phone',
+          'streaming',
+          'insurance',
+          'utilities',
+        ]),
+      );
     });
 
     test('findCategory returns correct category', () {
@@ -174,6 +193,82 @@ void main() {
       expect(copy.totalAmount, 5000.0);
       expect(copy.creditor, original.creditor);
       expect(copy.type, original.type);
+    });
+  });
+
+  group('bills by next due date', () {
+    // 19 Nov 2026.
+    final now = DateTime(2026, 11, 19);
+
+    DebtModel bill(String title, int dueDay) => DebtModel(
+      id: title,
+      userId: 'uid-001',
+      title: title,
+      creditor: '',
+      totalAmount: 0,
+      monthlyPayment: 100,
+      startDate: fixedDate,
+      dueDay: dueDay,
+      type: 'bill',
+      createdAt: fixedDate,
+      updatedAt: fixedDate,
+    );
+
+    List<String> order(List<DebtModel> bills, Set<String> paid) =>
+        ([...bills]..sort(
+          (a, b) => DebtModel.compareByNextDue(
+            a,
+            b,
+            paidThisMonth: (d) => paid.contains(d.title),
+            now: now,
+          ),
+        )).map((d) => d.title).toList();
+
+    test('unpaid bills come closest-due first, overdue on top', () {
+      final bills = [bill('Water', 28), bill('Phone', 5), bill('TNB', 20)];
+      // Phone was due on the 5th and is still unpaid: overdue, so first.
+      expect(order(bills, {}), ['Phone', 'TNB', 'Water']);
+    });
+
+    test('a paid bill moves to next month, below every unpaid one', () {
+      final bills = [bill('Water', 28), bill('Phone', 5), bill('TNB', 20)];
+      expect(order(bills, {'Phone'}), ['TNB', 'Water', 'Phone']);
+      expect(order(bills, {'Phone', 'TNB', 'Water'}), [
+        'Phone',
+        'TNB',
+        'Water',
+      ]);
+    });
+
+    test('same due date falls back to the title', () {
+      final bills = [bill('Wifi', 20), bill('Astro', 20)];
+      expect(order(bills, {}), ['Astro', 'Wifi']);
+    });
+
+    test('a due day the month lacks falls on its last day', () {
+      expect(
+        bill('Rent', 31).dueDateIn(DateTime(2026, 11)),
+        DateTime(2026, 11, 30),
+      );
+      expect(
+        bill('Rent', 31).dueDateIn(DateTime(2027, 2)),
+        DateTime(2027, 2, 28),
+      );
+      // Paid in November: next due is 31 December.
+      expect(
+        bill('Rent', 31).nextDueDate(paidThisMonth: true, now: now),
+        DateTime(2026, 12, 31),
+      );
+    });
+
+    test('next month wraps into the new year', () {
+      expect(
+        bill(
+          'Insurance',
+          3,
+        ).nextDueDate(paidThisMonth: true, now: DateTime(2026, 12, 10)),
+        DateTime(2027, 1, 3),
+      );
     });
   });
 }

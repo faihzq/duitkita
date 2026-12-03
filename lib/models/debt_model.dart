@@ -70,6 +70,38 @@ class DebtModel {
               ? (remainingBalance / monthlyPayment).ceil()
               : 0);
 
+  /// The due date in [month]'s month. A due day the month does not have
+  /// (31 in April, 30 in February) falls on its last day.
+  DateTime dueDateIn(DateTime month) {
+    final lastDay = DateTime(month.year, month.month + 1, 0).day;
+    return DateTime(month.year, month.month, dueDay.clamp(1, lastDay));
+  }
+
+  /// When this next needs paying: this month's due date until it is paid —
+  /// even once that date has passed, so an overdue bill stays first in line —
+  /// then next month's.
+  DateTime nextDueDate({required bool paidThisMonth, DateTime? now}) {
+    final today = now ?? DateTime.now();
+    return paidThisMonth
+        ? dueDateIn(DateTime(today.year, today.month + 1))
+        : dueDateIn(today);
+  }
+
+  /// Soonest next due date first, then by title so the order is stable.
+  /// [paidThisMonth] answers for one entry.
+  static int compareByNextDue(
+    DebtModel a,
+    DebtModel b, {
+    required bool Function(DebtModel) paidThisMonth,
+    DateTime? now,
+  }) {
+    final byDate = a
+        .nextDueDate(paidThisMonth: paidThisMonth(a), now: now)
+        .compareTo(b.nextDueDate(paidThisMonth: paidThisMonth(b), now: now));
+    if (byDate != 0) return byDate;
+    return a.title.toLowerCase().compareTo(b.title.toLowerCase());
+  }
+
   DateTime get estimatedPayoffDate {
     if (monthlyPayment <= 0) return startDate;
     return DateTime(
