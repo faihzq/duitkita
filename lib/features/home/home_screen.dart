@@ -1302,35 +1302,39 @@ class _UpNextSection extends ConsumerWidget {
       if (items.length >= 3) break;
     }
 
-    for (final d in debts.where((d) => d.isDebt).take(2)) {
+    // Loans and bills: the two unpaid ones due soonest (overdue first),
+    // matching the order of the Debts and Bills lists.
+    bool paidThisMonth(DebtModel d) =>
+        ref.watch(debtMonthPaidProvider(d.id)).valueOrNull ?? false;
+    List<DebtModel> dueSoonest(bool Function(DebtModel) kind) =>
+        debts
+            .whereType<DebtModel>()
+            .where((d) => kind(d) && !paidThisMonth(d))
+            .toList()
+          ..sort(
+            (a, b) =>
+                DebtModel.compareByNextDue(a, b, paidThisMonth: paidThisMonth),
+          );
+
+    for (final d in dueSoonest((d) => d.isDebt).take(2)) {
       if (items.length >= 3) break;
-      final paid = ref.watch(debtMonthPaidProvider(d.id)).valueOrNull ?? false;
-      if (!paid) {
-        items.add(
-          _UpNextItemData(
-            icon: Icons.account_balance_outlined,
-            iconBg: DT.catDebtsSoft,
-            iconColor: DT.catDebts,
-            title: d.title,
-            subtitle: 'Loan payment',
-            amount: d.monthlyPayment,
-            ctaLabel: 'Pay',
-            muted: false,
-            soon: items.isEmpty,
-            onTap: () => onTabChange?.call(2),
-          ),
-        );
-      }
+      items.add(
+        _UpNextItemData(
+          icon: Icons.account_balance_outlined,
+          iconBg: DT.catDebtsSoft,
+          iconColor: DT.catDebts,
+          title: d.title,
+          subtitle: 'Loan payment',
+          amount: d.monthlyPayment,
+          ctaLabel: 'Pay',
+          muted: false,
+          soon: items.isEmpty,
+          onTap: () => onTabChange?.call(2),
+        ),
+      );
     }
 
-    // The two unpaid bills due soonest (overdue first), matching the order of
-    // the Bills list.
-    bool billPaid(DebtModel b) =>
-        ref.watch(debtMonthPaidProvider(b.id)).valueOrNull ?? false;
-    final dueBills =
-        debts.where((d) => d.isBill && !billPaid(d)).toList()..sort(
-          (a, b) => DebtModel.compareByNextDue(a, b, paidThisMonth: billPaid),
-        );
+    final dueBills = dueSoonest((d) => d.isBill);
     for (final b in dueBills.take(2)) {
       if (items.length >= 3) break;
       items.add(
