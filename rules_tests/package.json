@@ -4,7 +4,7 @@
   "description": "Emulator tests for firestore.rules and storage.rules",
   "scripts": {
     "test": "node --test --test-concurrency=1",
-    "emulate": "cd .. && firebase emulators:exec --only firestore,storage --project demo-duitkita \"npm --prefix rules_tests test\""
+    "emulate": "cd .. && firebase emulators:exec --only firestore,storage --project demo-duitkita \"npm --prefix rules_tests test && npm --prefix functions run test:emulator\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",

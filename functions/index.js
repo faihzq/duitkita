@@ -14,6 +14,8 @@ const { getStorage } = require("firebase-admin/storage");
 const crypto = require("crypto");
 const sharp = require("sharp");
 const { publicProfileOf, samePublicProfile, emailQueryOf } = require("./public_profiles");
+const { recomputeMemberStats } = require("./member_stats");
+const { COMPUTE_LEG_LIMITS, consumeQuota } = require("./rate_limit");
 
 // Google Maps Routes key — set with:
 //   firebase functions:secrets:set MAPS_API_KEY
@@ -42,6 +44,48 @@ exports.mirrorPublicProfile = onDocumentWritten(
     // Most writes are device tokens and settings; leave the copy alone then.
     if (samePublicProfile(before, after)) return;
     await ref.set({ ...after, updatedAt: FieldValue.serverTimestamp() });
+  }
+);
+
+/**
+ * Member stats follow the payments: whenever one is created, changed or
+ * deleted, the payer's totalPaid / paymentCount are recomputed from scratch.
+ * Triggers on: payments/{paymentId} — any write
+ */
+exports.reconcileStatsOnPayment = onDocumentWritten(
+  { document: "payments/{paymentId}", region: "asia-southeast1" },
+  async (event) => {
+    const pairs = new Map();
+    for (const data of [event.data?.before?.data(), event.data?.after?.data()]) {
+      if (data?.groupId && data?.userId) {
+        pairs.set(`${data.groupId}/${data.userId}`, [data.groupId, data.userId]);
+      }
+    }
+    for (const [groupId, userId] of pairs.values()) {
+      await recomputeMemberStats(db, groupId, userId);
+    }
+  }
+);
+
+/**
+ * Undoes any stats edit that does not match the payments — members may raise
+ * their own figures (the app's optimistic increment), so this is what keeps
+ * them honest. Its own corrective write re-fires it once and then stops,
+ * because the figures already match.
+ * Triggers on: groups/{groupId}/members/{memberId} — document updated
+ */
+exports.reconcileStatsOnMemberEdit = onDocumentUpdated(
+  { document: "groups/{groupId}/members/{memberId}", region: "asia-southeast1" },
+  async (event) => {
+    const before = event.data.before.data();
+    const after = event.data.after.data();
+    if (
+      before.totalPaid === after.totalPaid &&
+      before.paymentCount === after.paymentCount
+    ) {
+      return;
+    }
+    await recomputeMemberStats(db, event.params.groupId, event.params.memberId);
   }
 );
 
@@ -760,20 +804,44 @@ exports.computeLeg = onCall(
       throw new HttpsError("unauthenticated", "Sign in to estimate drive times.");
     }
 
-    const origin = (request.data?.origin || "").trim();
-    const destination = (request.data?.destination || "").trim();
+    const text = (value) => (typeof value === "string" ? value.trim() : "");
+    const origin = text(request.data?.origin);
+    const destination = text(request.data?.destination);
     if (!origin || !destination) {
       throw new HttpsError(
         "invalid-argument",
         "Both an origin and a destination are required."
       );
     }
+    // A place name or address, or a pasted Maps link — never an essay.
+    if (origin.length > 500 || destination.length > 500) {
+      throw new HttpsError("invalid-argument", "That place is too long.");
+    }
 
-    // Only send a departure time we know is ahead of now — the Routes API
-    // rejects a past one, and traffic data is meaningless for it anyway.
-    let departureTime = request.data?.departureTime || null;
-    if (departureTime && new Date(departureTime) <= new Date()) {
-      departureTime = null;
+    // Only send a departure time we know is a real moment ahead of now — the
+    // Routes API rejects a past one, and traffic data is meaningless for it.
+    let departureTime = null;
+    const requested = request.data?.departureTime;
+    if (typeof requested === "string" && requested.length <= 40) {
+      const at = new Date(requested);
+      if (!Number.isNaN(at.getTime()) && at > new Date()) {
+        departureTime = at.toISOString();
+      }
+    }
+
+    // Each call is billed to us, so each account gets a quota. Checked after
+    // validation so a malformed request does not use any of it up.
+    const quota = await consumeQuota(
+      db,
+      `computeLeg_${request.auth.uid}`,
+      COMPUTE_LEG_LIMITS
+    );
+    if (!quota.allowed) {
+      const minutes = Math.max(1, Math.ceil(quota.retryAfterMs / 60000));
+      throw new HttpsError(
+        "resource-exhausted",
+        `Too many drive estimates for now. Try again in ${minutes} min.`
+      );
     }
 
     const body = {

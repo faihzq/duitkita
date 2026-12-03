@@ -54,6 +54,8 @@ class RouteService {
         'unauthenticated' => 'Sign in again to estimate drive times.',
         'unavailable' => 'Could not reach Google Maps. Check your connection.',
         'invalid-argument' => 'Add a place to both stops first.',
+        'resource-exhausted' =>
+          e.message ?? 'Too many drive estimates for now. Try again later.',
         _ => e.message ?? 'Could not work out that drive.',
       });
     } catch (_) {

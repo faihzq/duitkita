@@ -7,7 +7,8 @@
     "shell": "firebase functions:shell",
     "start": "npm run shell",
     "deploy": "firebase deploy --only functions",
-    "logs": "firebase functions:log"
+    "logs": "firebase functions:log",
+    "test:emulator": "node --test --test-concurrency=1 emulator_tests/member_stats.test.js emulator_tests/rate_limit.test.js"
   },
   "engines": {
     "node": "22"

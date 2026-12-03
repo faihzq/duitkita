@@ -601,6 +601,7 @@ class MatchService {
     required String homeTeam,
     required String awayTeam,
     required DateTime matchDate,
+    required String createdBy,
     String? venue,
     String league = 'Malaysia Super League',
   }) async {
@@ -617,6 +618,8 @@ class MatchService {
         'homeTeamLogo': null,
         'awayTeamLogo': null,
         'createdAt': DateTime.now(),
+        // The rules require it, and only this account may delete the match.
+        'createdBy': createdBy,
       });
     } catch (e) {
       throw Exception('Failed to add match: $e');

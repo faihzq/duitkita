@@ -15,6 +15,10 @@ class MatchModel {
   final int? awayScore;
   final bool isManual; // true if added manually via Firestore
 
+  /// Who added a manual match — the only account allowed to delete it.
+  /// Null for scraped fixtures and for manual ones added before 1.3.5.
+  final String? createdBy;
+
   MatchModel({
     required this.id,
     required this.homeTeam,
@@ -28,6 +32,7 @@ class MatchModel {
     this.homeScore,
     this.awayScore,
     this.isManual = false,
+    this.createdBy,
   });
 
   /// Parse from Firestore document
@@ -48,6 +53,7 @@ class MatchModel {
       homeScore: data['homeScore'],
       awayScore: data['awayScore'],
       isManual: true,
+      createdBy: data['createdBy'] as String?,
     );
   }
 

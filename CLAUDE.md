@@ -72,7 +72,7 @@ Payment status flow: `pending` → `confirmed` / `rejected`.
 
 Auto-approve is a per-group flag `autoApprovePayments` on `GroupModel`. When `true`, payments submitted via `AddPaymentScreen` are created as `confirmed` immediately. The flag is resolved from the already-watched `groupAsync` in `build()` — do not use `ref.read(groupStreamProvider(...)).valueOrNull` inside an async callback, as the stream may not have emitted yet.
 
-`updateMemberStats` in `GroupService` accepts a `count` parameter (default 1) to correctly handle multi-month payment submissions. Stats are updated at submission time only — `confirmAllPendingPayments` and `batchVerifyPayments` intentionally skip stats to avoid double-counting.
+`updateMemberStats` in `GroupService` accepts a `count` parameter (default 1) to correctly handle multi-month payment submissions. Stats are updated at submission time only — `confirmAllPendingPayments` and `batchVerifyPayments` intentionally skip stats to avoid double-counting. That client increment is only optimistic: the `reconcileStatsOn*` Cloud Functions (`functions/member_stats.js`) recompute `totalPaid`/`paymentCount` from the payments themselves after every payment write or stats edit, and the rules only let members *raise* their own stats.
 
 ### Theming (`lib/config/app_theme.dart`)
 Material 3. Primary: `#6A1B9A` (purple). Accent: `#00BFA5` (teal). Section accent colors: Groups=purple, Debts=blue `#1565C0`, Bills=orange `#E65100`, JDT=red/gold. Always use `AppTheme` constants rather than inline colors.

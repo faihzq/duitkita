@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -647,8 +648,16 @@ class _JdtMatchesScreenState extends ConsumerState<JdtMatchesScreen>
         selectedTime.hour,
         selectedTime.minute,
       );
+      final uid = _signedInUid();
+      if (uid == null) {
+        if (mounted) {
+          showSnackBar(context, 'Sign in again to add a match', isError: true);
+        }
+        return;
+      }
       final matchService = ref.read(matchServiceProvider);
       await matchService.addManualMatch(
+        createdBy: uid,
         homeTeam: homeCtrl.text.trim(),
         awayTeam: awayCtrl.text.trim(),
         matchDate: matchDate,
@@ -665,6 +674,15 @@ class _JdtMatchesScreenState extends ConsumerState<JdtMatchesScreen>
         showSnackBar(context, 'Failed to add match: $e', isError: true);
       }
     }
+  }
+}
+
+/// The signed-in account, or null where Firebase is not set up (tests).
+String? _signedInUid() {
+  try {
+    return FirebaseAuth.instance.currentUser?.uid;
+  } catch (_) {
+    return null;
   }
 }
 
@@ -690,6 +708,7 @@ class _MatchTab extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final matchesAsync = ref.watch(provider);
+    final myUid = _signedInUid();
 
     return matchesAsync.when(
       data: (matches) {
@@ -706,7 +725,12 @@ class _MatchTab extends ConsumerWidget {
                 (context, index) => _MatchCard(
                   match: matches[index],
                   showScore: showScore,
-                  onDelete: onDelete,
+                  // Only whoever added a manual match may remove it.
+                  onDelete:
+                      matches[index].createdBy != null &&
+                              matches[index].createdBy == myUid
+                          ? onDelete
+                          : null,
                 ),
           ),
         );
@@ -723,12 +747,12 @@ class _MatchTab extends ConsumerWidget {
 class _MatchCard extends StatelessWidget {
   final MatchModel match;
   final bool showScore;
-  final Future<void> Function(MatchModel) onDelete;
+  final Future<void> Function(MatchModel)? onDelete;
 
   const _MatchCard({
     required this.match,
     required this.showScore,
-    required this.onDelete,
+    this.onDelete,
   });
 
   static const _months = [
@@ -999,15 +1023,17 @@ class _MatchCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: DS.sm),
-                  GestureDetector(
-                    onTap: () => onDelete(match),
-                    child: Icon(
-                      Icons.delete_outline_rounded,
-                      size: 18,
-                      color: DT.danger.withValues(alpha: 0.6),
+                  if (onDelete != null) ...[
+                    const SizedBox(width: DS.sm),
+                    GestureDetector(
+                      onTap: () => onDelete!(match),
+                      child: Icon(
+                        Icons.delete_outline_rounded,
+                        size: 18,
+                        color: DT.danger.withValues(alpha: 0.6),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),

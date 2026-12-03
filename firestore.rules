@@ -128,12 +128,28 @@ service cloud.firestore {
                          request.auth.uid == get(/databases/$(database)/documents/groups/$(groupId)).data.createdBy ||
                          request.auth.uid == memberId);
 
-        // Admin/creator can update any member; members can update their own stats
+        // Admin/creator can update any member. A member may only *raise* their
+        // own stats — the increment the app sends alongside new payments. They
+        // can never set or lower them; reconcileMemberStats then recomputes
+        // the true figures from the payments themselves.
         allow update: if isSignedIn() &&
                         (isGroupAdmin(groupId) ||
                          request.auth.uid == get(/databases/$(database)/documents/groups/$(groupId)).data.createdBy ||
                          (request.auth.uid == memberId &&
-                          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['totalPaid', 'paymentCount'])));
+                          isStatsIncrement()));
+
+        function isStatsIncrement() {
+          let before = resource.data;
+          let after = request.resource.data;
+          let oldCount = before.get('paymentCount', 0);
+          let oldTotal = before.get('totalPaid', 0);
+          return after.diff(before).affectedKeys().hasOnly(['totalPaid', 'paymentCount']) &&
+                 after.paymentCount is int &&
+                 after.paymentCount > oldCount &&
+                 after.paymentCount <= oldCount + 24 &&
+                 after.totalPaid is number &&
+                 after.totalPaid > oldTotal;
+        }
       }
 
       // Group makan lists — retired; spots now live in the shared top-level
@@ -161,10 +177,13 @@ service cloud.firestore {
         // Only group admin can verify/reject payments
         allow update: if isSignedIn() && isGroupAdmin(groupId);
 
-        // Payment owner or admin can delete
+        // Admin (or the group's creator, when deleting the group) can delete;
+        // the payer only while it is still pending.
         allow delete: if isSignedIn() &&
-                         (request.auth.uid == resource.data.userId ||
-                          isGroupAdmin(groupId));
+                         ((request.auth.uid == resource.data.userId &&
+                           resource.data.get('paymentStatus', 'pending') == 'pending') ||
+                          isGroupAdmin(groupId) ||
+                          request.auth.uid == groupDoc(groupId).createdBy);
       }
     }
 
@@ -176,8 +195,11 @@ service cloud.firestore {
       );
       allow create: if canCreatePayment(request.resource.data.groupId);
       allow update: if isSignedIn() && isGroupAdmin(resource.data.groupId);
+      // An admin can delete any payment; the payer only while it is pending,
+      // so a confirmed payment cannot be erased from the record.
       allow delete: if isSignedIn() && (
-        request.auth.uid == resource.data.userId ||
+        (request.auth.uid == resource.data.userId &&
+         resource.data.get('paymentStatus', 'pending') == 'pending') ||
         isGroupAdmin(resource.data.groupId)
       );
     }
@@ -306,12 +328,48 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Matches collection (JDT matches - manual entries)
-    // Read: any authenticated user
-    // Write: only admins of any group (app-level feature, not group-specific)
+    // Matches collection (JDT matches - manual entries).
+    // Anyone signed in adds a fixture, in exactly the shape the app writes;
+    // only whoever added it removes it, and nobody edits one. Results and
+    // logos come from the fixtures feed, so a manual entry carries neither.
     match /matches/{matchId} {
+      function isShortText(value, max) {
+        return value is string && value.size() > 0 && value.size() <= max;
+      }
+
+      function isValidManualMatch(data) {
+        return data.keys().hasOnly(['homeTeam', 'awayTeam', 'matchDate', 'venue',
+                                    'league', 'status', 'homeScore', 'awayScore',
+                                    'homeTeamLogo', 'awayTeamLogo', 'createdAt',
+                                    'createdBy']) &&
+               isShortText(data.homeTeam, 60) &&
+               isShortText(data.awayTeam, 60) &&
+               data.matchDate is timestamp &&
+               (data.get('venue', null) == null || isShortText(data.venue, 100)) &&
+               isShortText(data.league, 60) &&
+               data.status == 'NS' &&
+               data.get('homeScore', null) == null &&
+               data.get('awayScore', null) == null &&
+               data.get('homeTeamLogo', null) == null &&
+               data.get('awayTeamLogo', null) == null;
+      }
+
       allow read: if isSignedIn();
-      allow create, update, delete: if isSignedIn();
+
+      allow create: if isSignedIn() &&
+                       request.resource.data.createdBy == request.auth.uid &&
+                       isValidManualMatch(request.resource.data);
+
+      allow update: if false;
+
+      allow delete: if isSignedIn() &&
+                       resource.data.get('createdBy', null) == request.auth.uid;
+    }
+
+    // Per-user call quotas kept by Cloud Functions (computeLeg). Never
+    // readable or writable by clients — resetting it would lift the limit.
+    match /rate_limits/{docId} {
+      allow read, write: if false;
     }
 
     // Makan spots — one list shared by everyone signed in (the app is used by
